@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="verdict_unconfirmed">Segnali iniziali non confermati dall\'AI</string>
+</resources>

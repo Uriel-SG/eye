@@ -171,6 +171,30 @@ class ActionVectorsTest {
         assertFalse(v.reasons.any { it.ruleId == "MIS-02" }, v.reasons.toString())
     }
 
+    // casi reali 1.9.6: google.dev e' un dominio di Google; «spyware ... video» in una chiacchierata non e' sextortion
+    @Test fun googleOwnedDomainSignInNoticeIsNotAScam() {
+        val t = "Google\nHai condiviso alcuni dati dell'Account Google con google.dev\nMonitora i dati del tuo Account Google utente@example.com " +
+            "Ti abbiamo inviato questa email perché hai utilizzato Accedi con Google per accedere a google.dev il giorno 5 dicembre alle ore 17:58. " +
+            "Questa email riepiloga le informazioni che hai condiviso. Al momento non devi fare nulla."
+        val v = bg(t, "Google")
+        assertFalse(v.reasons.any { it.ruleId == "URL-01" || it.ruleId == "MIS-01" || it.ruleId == "MIS-02" }, v.reasons.toString())
+        assertFalse(AlertPolicy.shouldAlert(v))
+    }
+
+    @Test fun chatAboutSpywareIsNotSextortion() {
+        val t = "Luca\nHo visto che alcuni hanno ricostruito il sistema operativo delle tv eliminando bloatware e soprattutto spyware visto che ste smartTV " +
+            "trasmettono campioni video e audio ad ogni secondo ed il risultato è strabiliante.. stavo pensando di provare a fare qualcosa di simile " +
+            "ma non vorrei mi bloccassero l'account per attività illegale"
+        val v = bg(t, "Luca", "com.whatsapp")
+        assertFalse(v.reasons.any { it.ruleId == "SEX-01" }, v.reasons.toString())
+        assertFalse(AlertPolicy.shouldAlert(v))
+        // messaggio che parla di Eye stesso (cita google.dev e la regola), caso reale condiviso
+        val meta = fg("UrielSec Eye: ricevute le 2 schede. Cause trovate: 1) google.dev e' di Google ma non era nell'elenco ufficiale -> falso rosso; " +
+            "2) la regola sextortion scattava su 'spyware...video' in una chiacchierata (corretta); 3) Gemini Flash era lento -> analisi in ritardo", "UrielSec")
+        assertEquals(Level.NESSUN_SEGNALE, meta.level, meta.reasons.toString())
+        assertTrue(fg("Ho installato un malware sul tuo computer e ho tutti i tuoi video: paga 500 euro in bitcoin entro 48 ore").reasons.any { it.ruleId == "SEX-01" })
+    }
+
     @Test fun yourBrandAccountStillFlagsMismatch() {
         val v = fg("Il tuo account Google verrà sospeso oggi: verifica i dati su https://google-verifica-esempio.com")
         assertTrue(v.reasons.any { it.ruleId == "MIS-02" }, v.reasons.toString())

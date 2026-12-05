@@ -194,6 +194,16 @@ class V6Tests {
         assertNotNull(body["contents"])
     }
 
+    @Test fun geminiThinkingConfigByModel() {
+        fun gc(model: String): Map<String, Any?> {
+            @Suppress("UNCHECKED_CAST") val b = MiniJson.parse(AiRequests.build(AiConfig(AiProvider.GEMINI, model, "", "key-12345678"), "ciao")!!.body) as Map<String, Any?>
+            @Suppress("UNCHECKED_CAST") return b["generationConfig"] as Map<String, Any?>
+        }
+        assertEquals(mapOf("thinkingLevel" to "low"), gc("gemini-3-flash-preview")["thinkingConfig"])
+        assertEquals(0, ((gc("gemini-2.5-flash-lite")["thinkingConfig"] as Map<*, *>)["thinkingBudget"] as Number).toInt())
+        assertNull(gc("gemini-2.5-pro")["thinkingConfig"])
+    }
+
     // --- parere salvato
     @Test fun opinionJsonRoundTripAndRejectsGarbage() {
         val s = SavedAiOpinion(AiOpinion(AiJudgement.TRUFFA, listOf("a", "b"), "Non cliccare"), "gemini", "gemini-3.8-flash", 1234L)

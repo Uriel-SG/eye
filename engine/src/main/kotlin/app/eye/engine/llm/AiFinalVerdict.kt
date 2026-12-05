@@ -52,8 +52,24 @@ object AiFinalVerdict {
         val l = finalLevel(v, opinion)
         val steps = if (opinion == null || !decides(v, opinion)) emptyList() else opinion.actions.filter { it.isNotBlank() }.take(4)
         if (l == v.level) return if (steps.isEmpty() || steps == v.actions) v else v.copy(actions = steps)
-        return v.copy(level = l, reasons = v.reasons + Reason(REASON_ID, note, 0), actions = steps)
+        // peso -1 = l'AI ha ABBASSATO il livello: i motivi delle regole non sono confermati (vedi [unconfirmed])
+        val w = if (severity(l) < severity(v.level)) LOWERED_WEIGHT else 0
+        return v.copy(level = l, reasons = v.reasons + Reason(REASON_ID, note, w), actions = steps)
     }
+
+    const val LOWERED_WEIGHT = -1
+
+    private fun isAi(r: Reason) = r.ruleId == REASON_ID || r.ruleId == LegitGate.NANO_REASON_ID || r.ruleId == LlmCombiner.REASON_ID
+
+    /** true se un'AI (collegata o Nano) ha abbassato il livello delle regole. */
+    fun lowered(v: Verdict): Boolean = v.reasons.any { (it.ruleId == REASON_ID && it.weight < 0) || it.ruleId == LegitGate.NANO_REASON_ID }
+
+    /** Motivi delle regole (peso > 0) che l'AI non ha confermato: vuoto se il livello non e' stato abbassato. */
+    fun unconfirmed(v: Verdict): List<Reason> =
+        if (!lowered(v)) emptyList() else v.reasons.filter { !isAi(it) && it.weight > 0 && it.text.isNotBlank() }
+
+    /** Motivi da mostrare come motivi del verdetto: tutti, tranne i [unconfirmed]. */
+    fun confirmed(v: Verdict): List<Reason> { val u = unconfirmed(v); return v.reasons.filter { it !in u } }
 
     /**
      * L'AI "decide": parere con confidenza alta (o che alza il livello), non bloccato da eccezione/AI precedente, E il livello finale

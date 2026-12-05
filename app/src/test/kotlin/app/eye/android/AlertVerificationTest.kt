@@ -17,6 +17,13 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class AlertVerificationTest {
+    @Test fun graveSignalsNeverDismissWhateverTheAiSays() {
+        val legit = op(AiJudgement.NESSUN_SEGNALE, 1.0)
+        assertEquals(VerifyDecision.Alert(AlertReason.GRAVE), VerifyPolicy.decide(legit, grave = true) { true })
+        assertEquals(VerifyDecision.Alert(AlertReason.GRAVE), VerifyPolicy.decide(AiOutcome.Failure(AiError.NETWORK), grave = true) { true })
+        assertEquals(VerifyDecision.Alert(AlertReason.GRAVE), VerifyPolicy.decide(null, grave = true) { true })
+    }
+
     private fun op(j: AiJudgement, c: Double) = AiOutcome.Success(AiOpinion(j, emptyList(), "", c))
     private fun d(o: AiOutcome?, ok: Boolean = true) = VerifyPolicy.decide(o) { ok }
 

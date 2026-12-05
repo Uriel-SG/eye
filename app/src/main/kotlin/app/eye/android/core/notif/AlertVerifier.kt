@@ -24,14 +24,16 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
 
 /**
- * Verifica opt-in con l'AI dell'utente prima di un avviso (testo oscurato, 10 s a tentativo, circa 20 s in tutto, un secondo tentativo se la rete
+ * Verifica opt-in con l'AI dell'utente prima di un avviso (testo oscurato, 20 s a tentativo, circa 45 s in tutto, un secondo tentativo se la rete
  * torna, vedi [AiVerifyRetry]). Bloccante: chiamare da un thread di lavoro. Fail-safe: qualsiasi errore = avviso.
  * Se l'AI ritiene il messaggio legittimo l'analisi finisce in cronologia (se attiva) e l'esito e' [VerifyDecision.Dismiss].
+ * Con segnali gravi l'AI e' interpellata comunque, ma l'avviso non viene mai scartato: il parere ottenuto resta con l'avviso e si riusa all'apertura.
  */
 object AlertVerifier {
     fun verify(app: EyeApp, text: String, verdict: Verdict): VerifyDecision = try {
-        if (verdict.level == Level.NESSUN_SEGNALE || LegitGate.hasGraveSignals(verdict)) VerifyDecision.Alert(AlertReason.GRAVE)
+        if (verdict.level == Level.NESSUN_SEGNALE) VerifyDecision.Alert(AlertReason.GRAVE)
         else {
+            val grave = LegitGate.hasGraveSignals(verdict)
             val ctx = app.applicationContext
             val st = runBlocking { app.container.settings.settings.first() }
             val key = if (st.aiVerifyBeforeAlert && st.aiConfigured) st.aiKeyCipher?.let { KeyVault.decrypt(it) } else null
@@ -45,7 +47,7 @@ object AlertVerifier {
                 // senza permesso di stato rete: la rete "c'e'" se il nome del servizio si risolve
                 AiVerifyRetry({ host != null && runCatching { java.net.InetAddress.getByName(host) }.isSuccess }).run { ms -> svc.ask(cfg, safe, quickMs = ms) }
             }
-            val d = VerifyPolicy.decide(out) { op -> LegitGate.mayDismiss(verdict, true, op.confidence) }
+            val d = VerifyPolicy.decide(out, grave) { op -> LegitGate.mayDismiss(verdict, true, op.confidence) }
             if (d is VerifyDecision.Dismiss && st.saveHistory) runBlocking {
                 val note = ctx.getString(R.string.alert_not_sent_note)
                 app.container.history.save(

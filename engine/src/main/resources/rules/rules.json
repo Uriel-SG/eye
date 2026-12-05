@@ -471,7 +471,11 @@
      "gmail.com",
      "g.co",
      "youtube.com",
-     "withgoogle.com"
+     "withgoogle.com",
+     "google.dev",
+     "web.dev",
+     "android.com",
+     "blog.google"
     ]
    },
    {
@@ -2043,7 +2047,7 @@
    "example": "Ho hackerato il tuo computer e ti ho filmato con la webcam",
    "kind": "regex",
    "patterns": [
-    "\\b(?:hackerat\\w{1,2}|trojan|malware|spyware|webcam|videocamera)\\b.{0,100}\\b(?:video|foto|filmat\\w{1,2}|registrat\\w{1,2}|contatti)\\b",
+    "\\b(?:hackerat\\w{1,2}|trojan|malware|spyware|webcam|videocamera)\\b.{0,100}\\b(?:tuo|tua|tuoi|tue|di te)\\b.{0,20}\\b(?:video|foto|filmat\\w{1,2}|registrazion\\w{1,2}|contatti)\\b",
     "\\b(?:ti ho filmato|ho registrat\\w{1,2}|ho le tue foto|foto intime|video intimi|siti per adulti|tutti i tuoi contatti|la tua password (?:è|e'|e))\\b",
     "\\b(?:hacker|hackerat\\w{1,2})\\b.{0,80}\\b(?:dati|video|foto|contatti|password)\\b",
     "\\baltrimenti (?:pubblic|diffond|invier|mand)\\w{1,6}\\b",

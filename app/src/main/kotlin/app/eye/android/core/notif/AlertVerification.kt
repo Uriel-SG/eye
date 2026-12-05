@@ -27,9 +27,16 @@ sealed interface VerifyDecision {
 object VerifyPolicy {
     /**
      * [outcome] null = verifica non eseguita (spenta o senza chiave). [mayDismiss] applica LegitGate.mayDismiss.
+     * [grave]: segnali gravi, mai [VerifyDecision.Dismiss].
      * Rete assente o timeout (dopo i tentativi di [AiVerifyRetry]): si avvisa subito, senza rimandare.
      */
-    fun decide(outcome: AiOutcome?, mayDismiss: (AiOpinion) -> Boolean): VerifyDecision = when (outcome) {
+    fun decide(outcome: AiOutcome?, grave: Boolean = false, mayDismiss: (AiOpinion) -> Boolean): VerifyDecision = when {
+        // segnali gravi: l'avviso parte sempre (il parere eventuale viene salvato dal chiamante)
+        grave -> VerifyDecision.Alert(AlertReason.GRAVE)
+        else -> decideAi(outcome, mayDismiss)
+    }
+
+    private fun decideAi(outcome: AiOutcome?, mayDismiss: (AiOpinion) -> Boolean): VerifyDecision = when (outcome) {
         null -> VerifyDecision.Alert(AlertReason.NOT_VERIFIED)
         is AiOutcome.Failure -> when (outcome.error) {
             AiError.NETWORK -> VerifyDecision.Alert(AlertReason.NETWORK)

@@ -84,7 +84,13 @@ fun aiErrorText(f: AiOutcome.Failure): String = when (f.error) {
  */
 @Composable
 fun AiSecondOpinion(vm: AppViewModel, text: String, rulesLevel: Level, historyId: Long? = null, verdict: app.eye.engine.Verdict? = null) {
-    NanoSecondOpinion(vm, text, verdict, historyId) // gratuito e locale: se disponibile e' il parere predefinito
+    // una sola voce AI: Nano (gratuito e locale) solo senza AI collegata con analisi automatica e senza un parere AI gia' presente
+    val settings by vm.settings.collectAsState()
+    val session by vm.ai.collectAsState()
+    val entry by rememberHistoryEntry(vm, historyId)
+    val hasAiOpinion = (session.key == aiKey(text) && session.state is AiUiState.Done && (session.state as AiUiState.Done).saved != null) ||
+        !entry?.aiOpinion.isNullOrEmpty()
+    if (!(settings.aiConfigured && settings.aiAutoAnalysis) && !hasAiOpinion) NanoSecondOpinion(vm, text, verdict, historyId)
     AiKeyOpinion(vm, text, rulesLevel, historyId)
 }
 

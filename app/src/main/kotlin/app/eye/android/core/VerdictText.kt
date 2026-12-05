@@ -67,7 +67,13 @@ fun Verdict.todoSteps(context: Context): List<String> =
     actions.filter { it.isNotBlank() }.ifEmpty { level.defaultActionRes().map(context::getString) }.take(4)
 
 /** Con il verdetto dell'AI (AI-01, LLM-01/02) i suoi motivi vengono per primi: condivisione e PDF restano coerenti col livello finale. */
-fun Verdict.reasonTexts(max: Int = 5): List<String> = reasons.sortedBy { if (it.ruleId in AI_REASON_IDS) 0 else 1 }.map { it.text }.filter { it.isNotBlank() }.take(max)
+fun Verdict.reasonTexts(max: Int = 5): List<String> = app.eye.engine.llm.AiFinalVerdict.confirmed(this).sortedBy { if (it.ruleId in AI_REASON_IDS) 0 else 1 }.map { it.text }.filter { it.isNotBlank() }.take(max)
+
+/** Segnali delle regole che l'AI ha abbassato di livello e non conferma (vuoto se il livello non e' stato abbassato). */
+fun Verdict.unconfirmedTexts(max: Int = 3): List<String> = app.eye.engine.llm.AiFinalVerdict.unconfirmed(this).map { it.text }.take(max)
+
+/** Come [reasonItems] ma senza i segnali non confermati dall'AI. */
+fun Verdict.confirmedItems(max: Int = 5): List<app.eye.engine.Reason> = app.eye.engine.llm.AiFinalVerdict.confirmed(this).filter { it.text.isNotBlank() }.take(max)
 
 /** Motivi con testo non vuoto (max [max]), con il peso: serve a colorare l'icona. */
 fun Verdict.reasonItems(max: Int = 5): List<app.eye.engine.Reason> = reasons.filter { it.text.isNotBlank() }.take(max)

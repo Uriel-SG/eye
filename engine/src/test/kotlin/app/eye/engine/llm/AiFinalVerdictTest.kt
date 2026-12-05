@@ -23,6 +23,18 @@ class AiFinalVerdictTest {
         assertEquals(listOf("URG-05", AiFinalVerdict.REASON_ID), r.reasons.map { it.ruleId })
     }
 
+    @Test fun loweringMarksRuleReasonsAsUnconfirmed() {
+        val r = fin(v(Level.PROBABILE_TRUFFA, "URG-05", "RIC-01"), op(LlmVerdict.LEGITTIMO, 0.9))
+        assertTrue(AiFinalVerdict.lowered(r))
+        assertEquals(listOf("URG-05", "RIC-01"), AiFinalVerdict.unconfirmed(r).map { it.ruleId })
+        assertEquals(listOf(AiFinalVerdict.REASON_ID), AiFinalVerdict.confirmed(r).map { it.ruleId })
+        // alzare o confermare: nulla cambia
+        val up = fin(v(Level.NESSUN_SEGNALE, "X-1"), op(LlmVerdict.TRUFFA, 0.9))
+        assertTrue(!AiFinalVerdict.lowered(up) && AiFinalVerdict.unconfirmed(up).isEmpty())
+        val same = v(Level.SOSPETTO, "URG-05")
+        assertTrue(AiFinalVerdict.unconfirmed(fin(same, op(LlmVerdict.SOSPETTO, 0.9))).isEmpty())
+    }
+
     @Test fun lowersSuspicion() {
         assertEquals(Level.NESSUN_SEGNALE, fin(v(Level.SOSPETTO, "URG-05"), op(LlmVerdict.LEGITTIMO, 0.8)).level)
         assertEquals(Level.SOSPETTO, fin(v(Level.PROBABILE_TRUFFA, "URG-05"), op(LlmVerdict.SOSPETTO, 0.9)).level)

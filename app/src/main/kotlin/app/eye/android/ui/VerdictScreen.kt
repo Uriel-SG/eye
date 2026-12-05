@@ -79,6 +79,7 @@ import app.eye.android.core.ReportLink
 import app.eye.android.core.ShareCard
 import app.eye.engine.enrich.VirusTotal
 import app.eye.android.core.familyLineRes
+import app.eye.android.core.confirmedItems
 import app.eye.android.core.reasonItems
 import app.eye.android.core.reasonTexts
 import app.eye.android.core.subtitleRes
@@ -248,8 +249,14 @@ fun VerdictScreen(result0: CheckResult, vm: AppViewModel, onClose: () -> Unit, f
             EyeCard {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     SectionTitle(stringResource(R.string.verdict_why))
-                    if (v.reasonItems().isEmpty()) Text(stringResource(R.string.verdict_why_none))
-                    v.reasonItems().forEach { r -> ReasonRow(r) }
+                    if (v.confirmedItems().isEmpty()) Text(stringResource(R.string.verdict_why_none))
+                    v.confirmedItems().forEach { r -> ReasonRow(r) }
+                    // l'AI ha abbassato il livello: i segnali delle regole stanno sotto un'etichetta a parte
+                    val unconfirmed = app.eye.engine.llm.AiFinalVerdict.unconfirmed(v).take(3)
+                    if (unconfirmed.isNotEmpty()) {
+                        Text(stringResource(R.string.verdict_unconfirmed), style = MaterialTheme.typography.titleMedium)
+                        unconfirmed.forEach { r -> ReasonRow(r, neutral = true) }
+                    }
                 }
             }
         }

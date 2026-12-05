@@ -90,12 +90,22 @@ Rispondi SOLO con un oggetto JSON, senza altro testo e senza markdown, con esatt
         return HttpSpec(ANTHROPIC_URL, headers, MiniJson.stringify(body))
     }
 
+    /** Gemini 3: livello "low"; 2.5 Flash (anche Lite): budget 0; altri modelli: nessuna impostazione. */
+    internal fun geminiThinking(model: String): Map<String, Any>? = when {
+        model.startsWith("gemini-3") -> mapOf("thinkingLevel" to "low")
+        model.startsWith("gemini-2.5-flash") -> mapOf("thinkingBudget" to 0)
+        else -> null
+    }
+
     private fun gemini(c: AiConfig, content: String, system: String): HttpSpec? {
         if (!MODEL_IN_URL.matches(c.model)) return null
+        val gen = linkedMapOf<String, Any?>("maxOutputTokens" to 2048, "responseMimeType" to "application/json")
+        // ragionamento minimo: piu' rapido e non consuma i token di risposta
+        geminiThinking(c.model)?.let { gen["thinkingConfig"] = it }
         val body = mapOf(
             "systemInstruction" to mapOf("parts" to listOf(mapOf("text" to system))),
             "contents" to listOf(mapOf("role" to "user", "parts" to listOf(mapOf("text" to content)))),
-            "generationConfig" to mapOf("maxOutputTokens" to 2048, "responseMimeType" to "application/json"),
+            "generationConfig" to gen,
         )
         return HttpSpec(
             "$GEMINI_BASE${c.model}:generateContent",

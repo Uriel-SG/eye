@@ -127,6 +127,18 @@ object ShareCard {
             }
             gap(14f)
         }
+        // l'AI ha abbassato il livello: i segnali delle regole sotto un'etichetta a parte
+        val unconfirmed = v.unconfirmedTexts(2)
+        if (unconfirmed.isNotEmpty()) {
+            val lab = layout(context.getString(R.string.verdict_unconfirmed), tp(34f, INK, true), textW, 2)
+            blocks += Block(lab.height.toFloat()) { c, y -> c.drawLayout(lab, M, y) }
+            gap(10f)
+            unconfirmed.forEach { r ->
+                val l = layout("• " + ShareTexts.defang(r), tp(32f, INK), textW, 3)
+                blocks += Block(l.height.toFloat()) { c, y -> c.drawLayout(l, M, y) }
+                gap(10f)
+            }
+        }
         gap(26f)
 
         // Cosa fare: 1-2 righe di consigli
