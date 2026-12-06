@@ -271,6 +271,11 @@ class AppViewModel(private val c: AppContainer) : ViewModel() {
         }
     }
 
+    /** Livello finale in cronologia (spareggio eta' dominio: SOSPETTO). */
+    fun saveFinalLevel(historyId: Long, level: app.eye.engine.Level) {
+        viewModelScope.launch { runCatching { c.history.setFinalLevel(historyId, level.name) } }
+    }
+
     fun clearDomainAge() { ageJob?.cancel(); ageJob = null; _ageSession.value = AgeSession(0, AgeUiState.Idle) }
     fun setDomainAgeCheck(on: Boolean) = viewModelScope.launch { c.settings.setDomainAgeCheck(on) }
     fun setVtNoticeDismissed() = viewModelScope.launch { c.settings.setVtNoticeDismissed(true) }

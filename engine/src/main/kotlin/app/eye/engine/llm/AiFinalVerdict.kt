@@ -31,10 +31,11 @@ object AiFinalVerdict {
     }
 
     /** Livello finale; coincide con quello delle regole se l'AI non puo' cambiarlo. */
-    fun finalLevel(v: Verdict, opinion: LlmOpinion?): Level {
+    fun finalLevel(v: Verdict, opinion: LlmOpinion?, ages: Map<String, Long> = emptyMap()): Level {
         if (opinion == null || blocked(v, opinion)) return v.level
         val ai = aiLevel(opinion)
         return when {
+            AgeTiebreak.applies(v, opinion, ages) -> Level.SOSPETTO // spareggio eta' dominio, vedi [AgeTiebreak]
             severity(ai) > severity(v.level) && opinion.confidence >= RAISE_CONFIDENCE -> ai
             severity(ai) < severity(v.level) && opinion.confidence >= LegitGate.CONFIDENCE && !LegitGate.hasGraveSignals(v) -> ai
             else -> v.level
@@ -48,8 +49,9 @@ object AiFinalVerdict {
      * Verdetto da mostrare/condividere: se il livello cambia aggiunge il motivo [REASON_ID] con [note] e svuota le azioni
      * (l'app usa quelle predefinite del nuovo livello). I motivi delle regole restano tutti.
      */
-    fun apply(v: Verdict, opinion: LlmOpinion?, note: String): Verdict {
-        val l = finalLevel(v, opinion)
+    fun apply(v: Verdict, opinion: LlmOpinion?, aiNote: String, ages: Map<String, Long> = emptyMap(), ageNote: String = aiNote): Verdict {
+        val l = finalLevel(v, opinion, ages)
+        val note = if (AgeTiebreak.applies(v, opinion, ages)) ageNote else aiNote
         val steps = if (opinion == null || !decides(v, opinion)) emptyList() else opinion.actions.filter { it.isNotBlank() }.take(4)
         if (l == v.level) return if (steps.isEmpty() || steps == v.actions) v else v.copy(actions = steps)
         // peso -1 = l'AI ha ABBASSATO il livello: i motivi delle regole non sono confermati (vedi [unconfirmed])

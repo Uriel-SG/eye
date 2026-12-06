@@ -55,6 +55,13 @@ class AiCallLimiter(private val store: CounterStore, private val clock: () -> Lo
     companion object {
         const val HOUR_MS = 3_600_000L
         const val DAY_MS = 86_400_000L
+
+        @Volatile private var shared: AiCallLimiter? = null
+
+        /** Unico tetto per tutte le chiamate AI in background (verifica prima dell'avviso e controllo AI), stesso store su disco. */
+        fun shared(app: EyeApp): AiCallLimiter = shared ?: synchronized(this) {
+            shared ?: AiCallLimiter(PrefsCounterStore(app.applicationContext.getSharedPreferences("ai_bg_counters", android.content.Context.MODE_PRIVATE))).also { shared = it }
+        }
     }
 }
 
@@ -99,7 +106,7 @@ object BackgroundAiCheck {
         else {
             val st = runBlocking { app.container.settings.settings.first() }
             val key = if (st.aiVerifyBeforeAlert && st.aiConfigured) st.aiKeyCipher?.let { KeyVault.decrypt(it) } else null
-            val lim = limiter ?: AiCallLimiter(PrefsCounterStore(app.applicationContext.getSharedPreferences("ai_bg_counters", android.content.Context.MODE_PRIVATE)))
+            val lim = limiter ?: AiCallLimiter.shared(app)
             if (key == null || !lim.tryAcquire()) null
             else {
                 val cfg = AiConfig(st.aiProvider, st.aiModel, st.aiBaseUrl, key)

@@ -80,6 +80,7 @@ class EyeNotificationListener : NotificationListenerService() {
             resolvedLinks = app.container.shortLinks.expandBlocking(text, background = true)))
         if (!NotificationGate.shouldAlert(verdict)) {
             // le regole non avvisano: con l'AI collegata, un messaggio dubbio che chiede un'azione puo' ricevere comunque un avviso
+            if (!g.canAlert(n.pkg)) return // limite avvisi PRIMA della chiamata AI (allowAlert consuma il turno solo dopo)
             val bg = BackgroundAiCheck.check(app, text, verdict) ?: return
             val aiLevel = bg.level
             if (!g.allowAlert(n.pkg)) return
@@ -89,6 +90,7 @@ class EyeNotificationListener : NotificationListenerService() {
             return
         }
         // verifica opt-in con l'AI collegata (se attiva): legittimo = nessun avviso e analisi in cronologia; altrimenti il motivo resta con l'avviso
+        if (!g.canAlert(n.pkg)) return // limite avvisi PRIMA della chiamata AI (consuma il turno solo allowAlert, dopo)
         val decision = AlertVerifier.verify(app, text, verdict)
         if (decision is VerifyDecision.Dismiss) return
         if (!g.allowAlert(n.pkg)) return
@@ -96,8 +98,8 @@ class EyeNotificationListener : NotificationListenerService() {
         val alert = decision as? VerifyDecision.Alert
         val reason = alert?.reason?.name
         // cifrato su disco finché l'avviso non è aperto o scartato; senza cifratura non si avvisa (mai testo in chiaro)
-        if (!app.container.alerts.put(id, text, verdict.level.name, n.pkg, n.title?.toString()?.take(120), reason, aiOpinionJson = alert?.opinion?.let(AiOpinionJson::encode))) return
-        if (!AlertVerifier.publish(app, id, verdict.level, n.pkg, loud = g.allowLoud())) app.container.alerts.discard(id)
+        if (!app.container.alerts.put(id, text, (alert?.level ?: verdict.level).name, n.pkg, n.title?.toString()?.take(120), reason, aiOpinionJson = alert?.opinion?.let(AiOpinionJson::encode))) return
+        if (!AlertVerifier.publish(app, id, alert?.level ?: verdict.level, n.pkg, loud = g.allowLoud())) app.container.alerts.discard(id)
     }
 
     private fun read(sbn: StatusBarNotification): NotifData {

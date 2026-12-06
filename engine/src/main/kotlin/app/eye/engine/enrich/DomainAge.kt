@@ -38,6 +38,10 @@ object DomainAge {
     /** Giorni interi tra registrazione e [nowMs]; una data nel futuro vale 0. */
     fun ageDays(registeredAtMs: Long, nowMs: Long): Long = ((nowMs - registeredAtMs) / DAY_MS).coerceAtLeast(0)
 
+    /** Mappa dominio -> giorni di eta' (solo domini con data nota), per [app.eye.engine.llm.AgeTiebreak]. */
+    fun ageMap(entries: List<DomainAgeEntry>, nowMs: Long): Map<String, Long> =
+        entries.mapNotNull { e -> e.registeredAtMs?.let { e.domain.lowercase() to ageDays(it, nowMs) } }.toMap()
+
     private fun rank(l: Level) = when (l) { Level.PROBABILE_TRUFFA -> 0; Level.SOSPETTO -> 1; Level.NESSUN_SEGNALE -> 2 }
     private fun stricter(a: Level, b: Level) = if (rank(a) <= rank(b)) a else b
 

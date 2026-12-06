@@ -74,7 +74,12 @@
      "posteshop.it",
      "postel.it",
      "postevita.it",
-     "posteassicura.it"
+     "posteassicura.it",
+     "postecert.it",
+     "postecom.it",
+     "posteid.it",
+     "postedelivery.it",
+     "postepay.com"
     ]
    },
    {
@@ -93,7 +98,14 @@
      "intesasanpaolo.com",
      "intesasanpaolo.it",
      "isybank.com",
-     "inbank.it"
+     "inbank.it",
+     "intesasanpaolovita.it",
+     "isybank.it",
+     "intesasanpaoloprevidenza.it",
+     "intesasanpaoloassicurazioni.com",
+     "intesasanpaoloprotezione.com",
+     "intesasanpaoloassicura.com",
+     "intesasanpaoloprivatebanking.com"
     ]
    },
    {
@@ -109,7 +121,10 @@
      "unicredit.it",
      "unicredit.eu",
      "unicredit.com",
-     "unicreditgroup.eu"
+     "unicreditgroup.eu",
+     "unicreditgroup.com",
+     "unicreditsubitocasa.it",
+     "unicreditres.it"
     ]
    },
    {
@@ -127,7 +142,11 @@
      "bnl.it",
      "bnpparibas.com",
      "bnpparibas.it",
-     "hellobank.it"
+     "hellobank.it",
+     "bnpparibas.net",
+     "bnpparibas.fr",
+     "bnpparibascardif.com",
+     "bnpparibas-pf.it"
     ]
    },
    {
@@ -146,7 +165,10 @@
     "official": [
      "mps.it",
      "gruppomps.it",
-     "widiba.it"
+     "widiba.it",
+     "montepaschi.it",
+     "bancamps.it",
+     "mpscapitalservices.it"
     ]
    },
    {
@@ -166,7 +188,11 @@
      "bancobpm.it",
      "webank.it",
      "youweb.it",
-     "bancobpmspa.it"
+     "bancobpmspa.it",
+     "gruppobancobpm.it",
+     "bpm.it",
+     "gruppobancobpm.com",
+     "bancobpm.com"
     ]
    },
    {
@@ -200,7 +226,8 @@
     ],
     "official": [
      "fineco.it",
-     "finecobank.com"
+     "finecobank.com",
+     "finecobank.it"
     ]
    },
    {
@@ -217,7 +244,11 @@
     "official": [
      "ing.it",
      "ing.com",
-     "ingdirect.it"
+     "ingdirect.it",
+     "ing.nl",
+     "ing.es",
+     "ing.pl",
+     "ing.de"
     ]
    },
    {
@@ -230,7 +261,10 @@
      "n26"
     ],
     "official": [
-     "n26.com"
+     "n26.com",
+     "n26.it",
+     "n26.eu",
+     "number26.de"
     ]
    },
    {
@@ -261,7 +295,11 @@
     "official": [
      "bancamediolanum.it",
      "mediolanum.it",
-     "gruppomediolanum.it"
+     "gruppomediolanum.it",
+     "mediolanumvita.it",
+     "mediolanumgestionefondi.it",
+     "mediolanum.com",
+     "bancamediolanum.com"
     ]
    },
    {
@@ -274,7 +312,11 @@
      "credem"
     ],
     "official": [
-     "credem.it"
+     "credem.it",
+     "credemvita.it",
+     "credemassicurazioni.it",
+     "credembanca.it",
+     "credemleasing.it"
     ]
    },
    {
@@ -289,7 +331,9 @@
     ],
     "official": [
      "sella.it",
-     "bancasella.it"
+     "bancasella.it",
+     "sellapersonalcredit.it",
+     "sellagroup.eu"
     ]
    },
    {
@@ -319,7 +363,8 @@
     "official": [
      "nexi.it",
      "nexigroup.com",
-     "nexi.com"
+     "nexi.com",
+     "nexigroup.it"
     ]
    },
    {
@@ -336,7 +381,14 @@
     "official": [
      "americanexpress.com",
      "americanexpress.it",
-     "amex.com"
+     "amex.com",
+     "americanexpress.fr",
+     "americanexpress.co.uk",
+     "americanexpress.es",
+     "americanexpress.de",
+     "amextravel.com",
+     "amexnetwork.com",
+     "aexp.com"
     ]
    },
    {
@@ -349,7 +401,9 @@
      "findomestic"
     ],
     "official": [
-     "findomestic.it"
+     "findomestic.it",
+     "findomesticbanca.it",
+     "findomestic.com"
     ]
    },
    {
@@ -362,7 +416,8 @@
      "mooney"
     ],
     "official": [
-     "mooney.it"
+     "mooney.it",
+     "mooneygroup.it"
     ]
    },
    {
@@ -378,7 +433,13 @@
     ],
     "official": [
      "unipol.it",
-     "unipolsai.it"
+     "unipolsai.it",
+     "unipolgruppo.it",
+     "unipolrental.it",
+     "unipolmove.it",
+     "unipolassistance.it",
+     "unipolsai.com",
+     "unipolgroup.com"
     ]
    },
    {
@@ -394,7 +455,20 @@
      "paypal.com",
      "paypal.me",
      "paypal.it",
-     "paypalobjects.com"
+     "paypalobjects.com",
+     "paypal-communication.com",
+     "paypal-mktg.com",
+     "paypal-customerfeedback.com",
+     "paypal-community.com",
+     "paypalcorp.com",
+     "paypal-corp.com",
+     "paypal-prepaid.com",
+     "paypal-experience.com",
+     "paypal.biz",
+     "paypal.fr",
+     "paypal.co.uk",
+     "paypal.de",
+     "paypal.es"
     ]
    },
    {
@@ -418,7 +492,33 @@
      "amzn.to",
      "amzn.eu",
      "a.co",
-     "amazon.jobs"
+     "amazon.jobs",
+     "amazon.nl",
+     "amazon.se",
+     "amazon.pl",
+     "amazon.ie",
+     "amazon.com.be",
+     "amazon.ca",
+     "amazon.com.au",
+     "amazon.co.jp",
+     "amazon.in",
+     "amazon.ae",
+     "amazon.sa",
+     "amazon.com.tr",
+     "amazon.com.mx",
+     "amazon.com.br",
+     "amazon.sg",
+     "amazon.eg",
+     "amazon.dev",
+     "amazon.science",
+     "aboutamazon.com",
+     "aboutamazon.it",
+     "aboutamazon.eu",
+     "amazon.eu",
+     "amazonpay.com",
+     "amazonpay.it",
+     "amazonbusiness.it",
+     "amazonservices.com"
     ]
    },
    {
@@ -432,7 +532,11 @@
     ],
     "official": [
      "netflix.com",
-     "nflxso.net"
+     "nflxso.net",
+     "netflix.net",
+     "netflix.it",
+     "nflxext.com",
+     "nflximg.net"
     ]
    },
    {
@@ -451,7 +555,14 @@
     "official": [
      "apple.com",
      "icloud.com",
-     "me.com"
+     "me.com",
+     "apple.co",
+     "apple.it",
+     "mac.com",
+     "appleid.com",
+     "itunes.com",
+     "applecard.com",
+     "applecare.com"
     ]
    },
    {
@@ -475,7 +586,37 @@
      "google.dev",
      "web.dev",
      "android.com",
-     "blog.google"
+     "blog.google",
+     "googleblog.com",
+     "googlemail.com",
+     "google.fr",
+     "google.co.uk",
+     "google.nl",
+     "google.ca",
+     "google.de",
+     "google.es",
+     "google.ch",
+     "google.at",
+     "google.be",
+     "google.pt",
+     "google.com.au",
+     "about.google",
+     "store.google",
+     "safety.google",
+     "ai.google",
+     "gemini.google",
+     "labs.google",
+     "workspace.google",
+     "cloud.google",
+     "pay.google",
+     "one.google",
+     "goo.gle",
+     "google-analytics.com",
+     "googlecloud.com",
+     "chrome.com",
+     "youtubekids.com",
+     "youtube.it",
+     "chromium.org"
     ]
    },
    {
@@ -503,7 +644,24 @@
      "hotmail.com",
      "msn.com",
      "windows.com",
-     "sharepoint.com"
+     "sharepoint.com",
+     "microsoft365.com",
+     "office.net",
+     "msft.net",
+     "microsoftstore.com",
+     "microsoftonline-p.com",
+     "onedrive.com",
+     "windowsupdate.com",
+     "aka.ms",
+     "hotmail.co.uk",
+     "hotmail.fr",
+     "live.fr",
+     "live.co.uk",
+     "hotmail.it",
+     "live.it",
+     "microsoft.it",
+     "outlook.it",
+     "msn.it"
     ]
    },
    {
@@ -523,7 +681,14 @@
      "meta.com",
      "messenger.com",
      "facebookmail.com",
-     "fbcdn.net"
+     "fbcdn.net",
+     "facebook.net",
+     "workplace.com",
+     "oculus.com",
+     "metacareers.com",
+     "facebook.it",
+     "fb.gg",
+     "fb.watch"
     ]
    },
    {
@@ -539,7 +704,11 @@
      "instagram.com",
      "ig.me",
      "instagr.am",
-     "cdninstagram.com"
+     "cdninstagram.com",
+     "instagram-brand.com",
+     "instagram.net",
+     "instagramforbusiness.com",
+     "instagram.it"
     ]
    },
    {
@@ -554,7 +723,8 @@
     "official": [
      "whatsapp.com",
      "whatsapp.net",
-     "wa.me"
+     "wa.me",
+     "whatsapp.biz"
     ]
    },
    {
@@ -569,7 +739,8 @@
     "official": [
      "telegram.org",
      "t.me",
-     "telegram.me"
+     "telegram.me",
+     "tdesktop.com"
     ]
    },
    {
@@ -595,7 +766,10 @@
      "coinbase"
     ],
     "official": [
-     "coinbase.com"
+     "coinbase.com",
+     "coinbase.ca",
+     "coinbase.dev",
+     "cbhq.net"
     ]
    },
    {
@@ -617,7 +791,10 @@
      "gruppotim.it",
      "telecomitalia.it",
      "timvision.it",
-     "timgroup.com"
+     "timgroup.com",
+     "telecomitalia.com",
+     "gruppotim.com",
+     "timbusiness.it"
     ]
    },
    {
@@ -631,7 +808,18 @@
     ],
     "official": [
      "vodafone.it",
-     "vodafone.com"
+     "vodafone.com",
+     "vodafone.co.uk",
+     "vodafone.nl",
+     "vodafone.cz",
+     "vodafone.net",
+     "vodafone.de",
+     "vodafone.es",
+     "vodafone.pt",
+     "vodafone.ie",
+     "vodafone.gr",
+     "vodafone.ro",
+     "vodafone.al"
     ]
    },
    {
@@ -663,7 +851,8 @@
     ],
     "official": [
      "iliad.it",
-     "iliad.fr"
+     "iliad.fr",
+     "iliad.com"
     ]
    },
    {
@@ -697,7 +886,12 @@
      "enel.com",
      "enelenergia.it",
      "enelx.com",
-     "e-distribuzione.it"
+     "e-distribuzione.it",
+     "enelgreenpower.com",
+     "enelxway.com",
+     "e-distribuzione.com",
+     "enelenergia.com",
+     "enelxway.it"
     ]
    },
    {
@@ -720,7 +914,12 @@
      "enigaseluce.com",
      "eniplenitude.com",
      "plenitude.com",
-     "eni.it"
+     "eni.it",
+     "eniplenitude.it",
+     "enigaseluce.it",
+     "eni.eu",
+     "enilive.it",
+     "enistation.com"
     ]
    },
    {
@@ -735,7 +934,8 @@
     "official": [
      "a2a.it",
      "a2a.eu",
-     "a2aenergia.eu"
+     "a2aenergia.eu",
+     "a2aenergia.com"
     ]
    },
    {
@@ -749,7 +949,10 @@
     ],
     "official": [
      "edison.it",
-     "edisonenergia.it"
+     "edisonenergia.it",
+     "edisonenergia.com",
+     "edisonnext.com",
+     "edisonnext.it"
     ]
    },
    {
@@ -766,7 +969,9 @@
     "official": [
      "gruppohera.it",
      "heracomm.it",
-     "hera.it"
+     "hera.it",
+     "herambiente.it",
+     "gruppohera.com"
     ]
    },
    {
@@ -779,7 +984,8 @@
      "acea"
     ],
     "official": [
-     "acea.it"
+     "acea.it",
+     "aceaenergia.it"
     ]
    },
    {
@@ -794,7 +1000,11 @@
     "official": [
      "gruppoiren.it",
      "irenlucegas.it",
-     "iren.it"
+     "iren.it",
+     "irenambiente.it",
+     "irenmercato.it",
+     "irenlucegas.com",
+     "gruppoiren.com"
     ]
    },
    {
@@ -807,7 +1017,8 @@
      "inps"
     ],
     "official": [
-     "inps.it"
+     "inps.it",
+     "inps.gov.it"
     ]
    },
    {
@@ -820,7 +1031,8 @@
      "inail"
     ],
     "official": [
-     "inail.it"
+     "inail.it",
+     "inail.gov.it"
     ]
    },
    {
@@ -838,7 +1050,8 @@
     ],
     "official": [
      "agenziaentrate.gov.it",
-     "agenziaentrateriscossione.gov.it"
+     "agenziaentrateriscossione.gov.it",
+     "agenziaentrate.it"
     ]
    },
    {
@@ -854,7 +1067,9 @@
     ],
     "official": [
      "adm.gov.it",
-     "agenziadoganemonopoli.gov.it"
+     "agenziadoganemonopoli.gov.it",
+     "agenziadogane.gov.it",
+     "agenziadoganemonopoli.it"
     ]
    },
    {
@@ -916,7 +1131,8 @@
      "telepass.com",
      "telepass.it",
      "autostrade.it",
-     "autostradeperlitalia.it"
+     "autostradeperlitalia.it",
+     "telepass.eu"
     ]
    },
    {
@@ -964,7 +1180,9 @@
      "gls-group.com",
      "gls-group.eu",
      "gls.it",
-     "glsitaly.it"
+     "glsitaly.it",
+     "glsitaly.com",
+     "gls-us.com"
     ]
    },
    {
@@ -979,7 +1197,22 @@
     ],
     "official": [
      "dhl.com",
-     "dhl.it"
+     "dhl.it",
+     "dhl.co.uk",
+     "dhl.fr",
+     "dhl.nl",
+     "dhl-usa.com",
+     "group.dhl",
+     "dhlecommerce.com",
+     "dpdhl.com",
+     "dhl.de",
+     "dhl.es",
+     "dhl.at",
+     "dhl.be",
+     "dhl.ch",
+     "dhl.ie",
+     "dhl.pl",
+     "dhl.com.au"
     ]
    },
    {
@@ -992,7 +1225,13 @@
      "ups"
     ],
     "official": [
-     "ups.com"
+     "ups.com",
+     "upsemail.com",
+     "ups-scs.com",
+     "upsstore.com",
+     "upscapital.com",
+     "ups.ca",
+     "ups.eu"
     ]
    },
    {
@@ -1005,7 +1244,11 @@
      "fedex"
     ],
     "official": [
-     "fedex.com"
+     "fedex.com",
+     "fedexemail.com",
+     "fedexoffice.com",
+     "fedex.co.uk",
+     "fedex.it"
     ]
    },
    {
@@ -1019,7 +1262,10 @@
     ],
     "official": [
      "tnt.com",
-     "tnt.it"
+     "tnt.it",
+     "tnt.fr",
+     "tnt.co.uk",
+     "tnt.nl"
     ]
    },
    {
@@ -1034,7 +1280,14 @@
     "official": [
      "inpost.it",
      "inpost.eu",
-     "inpost.pl"
+     "inpost.pl",
+     "inpost.fr",
+     "inpost.co.uk",
+     "inpost.es",
+     "inpost.pt",
+     "inpost24.com",
+     "inpost-group.com",
+     "paczkomaty.pl"
     ]
    },
    {
@@ -1048,7 +1301,22 @@
     ],
     "official": [
      "ebay.it",
-     "ebay.com"
+     "ebay.com",
+     "ebay.fr",
+     "ebay.co.uk",
+     "ebay.nl",
+     "ebay.ca",
+     "ebayinc.com",
+     "ebaystatic.com",
+     "ebayc3.com",
+     "ebaycdn.net",
+     "ebay.de",
+     "ebay.es",
+     "ebay.at",
+     "ebay.ch",
+     "ebay.ie",
+     "ebay.be",
+     "ebay.pl"
     ]
    },
    {
@@ -1062,7 +1330,17 @@
     ],
     "official": [
      "vinted.it",
-     "vinted.com"
+     "vinted.com",
+     "vinted.fr",
+     "vinted.nl",
+     "vinted.co.uk",
+     "vinted.cz",
+     "vinted.de",
+     "vinted.es",
+     "vinted.lt",
+     "vinted.at",
+     "vinted.be",
+     "vinted.pt"
     ]
    },
    {
@@ -1082,7 +1360,10 @@
      "italotreno.it",
      "italotreno.com",
      "lefrecce.it",
-     "trenord.it"
+     "trenord.it",
+     "fsitaliane.it",
+     "trenitalia.it",
+     "fsnews.it"
     ]
    },
    {
@@ -1095,7 +1376,11 @@
      "ryanair"
     ],
     "official": [
-     "ryanair.com"
+     "ryanair.com",
+     "ryanairmail.com",
+     "ryanairlabs.com",
+     "ryanair.net",
+     "ryanair.co.uk"
     ]
    },
    {
@@ -1109,7 +1394,10 @@
      "booking"
     ],
     "official": [
-     "booking.com"
+     "booking.com",
+     "bookingholdings.com",
+     "bkng.com",
+     "booking.cn"
     ]
    },
    {
@@ -1123,7 +1411,23 @@
     ],
     "official": [
      "airbnb.com",
-     "airbnb.it"
+     "airbnb.it",
+     "airbnb.co.uk",
+     "airbnb.fr",
+     "airbnb.nl",
+     "airbnb.ca",
+     "airbnbmail.com",
+     "airbnb.biz",
+     "airbnb.de",
+     "airbnb.es",
+     "airbnb.pt",
+     "airbnb.at",
+     "airbnb.ch",
+     "airbnb.be",
+     "airbnb.ie",
+     "airbnb.com.au",
+     "airbnb.org",
+     "abnb.me"
     ]
    }
   ],
@@ -1635,7 +1939,7 @@
    "example": "Verifica i tuoi dati per evitare il blocco",
    "kind": "regex",
    "patterns": [
-    "\\b(?:verific|aggiorn|conferm|convalid|riattiv|sblocc|autentic|ripristin)\\w{1,8}\\b.{0,30}\\b(?:dati|account|conto|carta|profilo|identità|credenziali|metodo di pagamento|documento)\\b",
+    "\\b(?:verific|aggiorn|conferm|convalid|riattiv|sblocc|autentic|ripristin)(?!iamo\\b)\\w{1,8}\\b.{0,30}\\b(?:dati|account|conto|carta|profilo|identità|credenziali|metodo di pagamento|documento)\\b",
     "\\b(?:app|token|chiave digitale|certificato|dispositivo|sicurezza)\\b.{0,30}\\b(?:scadut[oa]|disattivat[oa]|da riattivare|non (?:più )?attiv[oa]|da aggiornare|obsolet[oa])"
    ],
    "keywords": [],
@@ -1706,7 +2010,9 @@
    "example": "Sposta i fondi su un conto sicuro",
    "kind": "regex",
    "patterns": [
-    "\\b(?:conto|iban|carta) (?:sicur[oa]|protett[oa]|temporane[oa]|di (?:appoggio|sicurezza))\\b",
+    "\\b(?:sposta|trasferisci|versa|metti|gira|dirotta|bonifica)\\b.{0,50}\\b(?:conto|iban|carta) (?:sicur[oa]|protett[oa]|temporane[oa]|di (?:appoggio|sicurezza))\\b",
+    "\\b(?:deve|devi|dovrà|dovrai|dovete|dobbiamo|occorre|bisogna|necessario|urgente)\\b.{0,20}\\b(?:spostare|trasferire|versare|mettere|girare|dirottare)\\b.{0,50}\\b(?:conto|iban|carta) (?:sicur[oa]|protett[oa]|temporane[oa]|di (?:appoggio|sicurezza))\\b",
+    "\\b(?:conto|iban) (?:sicur[oa]|protett[oa]|temporane[oa]|di sicurezza)\\b.{0,40}\\b(?:indicat\\w{1,12}|comunicat\\w{1,12}|fornit\\w{1,12})\\b",
     "\\bmett\\w{1,5} (?:al sicuro|in sicurezza)\\b.{0,15}\\b(?:soldi|fondi|denaro|risparmi)\\b"
    ],
    "keywords": [],
@@ -1783,7 +2089,8 @@
    "example": "La Polizia Postale ha rilevato un reato a tuo carico",
    "kind": "regex",
    "patterns": [
-    "\\b(?:polizia|carabinieri|guardia di finanza|interpol|europol|procura|tribunale|questura|prefettura)\\b.{0,60}\\b(?:denunc|indagin|convocazion|sequestr|reato|accus|pedopornograf|mandato|sanzion|provvediment)"
+    "\\b(?:polizia|carabinieri|guardia di finanza|interpol|europol|procura|tribunale|questura|prefettura)\\b.{0,60}\\b(?:denunc|indagin|convocazion|sequestr|reato|accus|pedopornograf|mandato|sanzion|provvediment)",
+    "\\b(?:polizia (?:municipale|locale|stradale)|vigili urbani)\\b(?=.{0,200}?\\b(?:violazione|multa|sanzion\\w{1,3}|verbale|contravvenzione|infrazione)\\b).{0,200}?\\b(?:link|clicca|cliccare|definir\\w{1,3}|definisc\\w{1,3}|regolariz\\w{1,6}|paga\\b|pagare|pagament\\w{1,2}|entro \\d)"
    ],
    "keywords": [],
    "unless": null
@@ -1848,7 +2155,9 @@
    "example": "Salva il mio nuovo numero e scrivimi su WhatsApp",
    "kind": "regex",
    "patterns": [
-    "\\b(?:questo (?:è|e'|e) il mio nuovo numero|ho cambiato numero|ho un nuovo numero|nuovo numero di telefono|scrivimi (?:su|al) (?:whatsapp|nuovo))\\b",
+    "\\bscrivimi (?:su|al) (?:whatsapp|nuovo)\\b",
+    "\\b(?:questo (?:è|e'|e) il mio nuovo numero|ho cambiato numero|ho un nuovo numero|nuovo numero di telefono)\\b(?=.{0,200}?\\b(?:soldi|euro|bonifico|pagament\\w{0,12}|ricaric\\w{0,12}|prestito|fattur\\w{0,12}|bolletta|iban|favore|urgent\\w{0,12}|scrivimi|scrivi (?:su|qui|a questo)|rispondimi|mandami|mi (?:manda|mandi|scrivi|rispondi)\\w{0,12} |whatsapp|telegram)\\b)",
+    "\\b(?:mamma|mami|mamy|papà|papa'|babbo|nonn[oa]|zi[oa])\\b.{0,150}?\\b(?:questo (?:è|e'|e) il mio nuovo numero|ho cambiato numero|ho un nuovo numero|nuovo numero di telefono)\\b",
     "\\b(?:mi servono?|ho bisogno di|puoi (?:farmi|fare)|riesci a (?:fare|farmi)|potresti (?:fare|farmi))\\b.{0,40}\\b(?:bonifico|pagamento|soldi|denaro|prestito|ricarica)\\b.{0,60}\\b(?:urgent\\w{1,3}|subito|adesso|oggi|ti spiego|poi ti|dopo ti|emergenza)",
     "\\b(?:pagare|saldare)\\b.{0,15}\\b(?:fattura|bolletta|fornitore)\\b.{0,25}\\b(?:per me|al posto mio|adesso|subito|oggi)\\b"
    ],
@@ -2767,7 +3076,7 @@
    "example": "Per visualizzarlo acceda con le credenziali della Sua posta.",
    "kind": "regex",
    "patterns": [
-    "\\b(?:acced\\w{1,4}|entr\\w{1,4}|inserisc\\w{1,4}|conferm\\w{1,4}|verific\\w{1,4})\\b.{0,40}\\b(?:credenziali|password|nome utente e password)\\b.{0,30}\\b(?:posta|e-?mail|casella|account|microsoft|office|outlook|webmail)",
+    "\\b(?:acced(?:i|a|ere|ete|endo)|entr(?:a|i|are|ate|ando)|inserisc(?:i|a|ete)|inserire|inserendo|conferm(?:a|i|are|ate|ando)|verific(?:a|hi|are|ate|ando))\\b.{0,40}\\b(?:credenziali|password|nome utente e password)\\b.{0,30}\\b(?:posta|e-?mail|casella|account|microsoft|office|outlook|webmail)",
     "\\b(?:documento|file|fattura|preventivo)\\b.{0,60}\\bcondivis\\w{1,4}\\b.{0,160}\\b(?:credenziali|password|acced\\w{1,4})"
    ],
    "keywords": [],

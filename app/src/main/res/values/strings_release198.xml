@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="ai_age_tiebreak">Il dominio esiste da oltre 2 anni e l\'AI collegata ritiene il messaggio legittimo: livello abbassato a Sospetto.</string>
     <string name="verdict_unconfirmed">Segnali iniziali non confermati dall\'AI</string>
 </resources>

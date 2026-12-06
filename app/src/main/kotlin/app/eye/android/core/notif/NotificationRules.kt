@@ -142,6 +142,12 @@ class NotificationGate(
         return true
     }
     @Synchronized
+    fun canAlert(pkg: String): Boolean { // come allowAlert ma senza consumare il turno (controllo PRIMA di chiamare l'AI)
+        val last = lastAlert[pkg]
+        return last == null || clock() - last >= alertIntervalMs
+    }
+
+    @Synchronized
     fun allowAlert(pkg: String): Boolean { // al massimo un avviso ogni alertIntervalMs per app
         val now = clock()
         val last = lastAlert[pkg]

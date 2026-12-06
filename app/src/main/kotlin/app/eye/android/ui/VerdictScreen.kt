@@ -107,7 +107,15 @@ fun VerdictScreen(result0: CheckResult, vm: AppViewModel, onClose: () -> Unit, f
     val agedV = if (ageResult == null) baseV else app.eye.engine.enrich.DomainAge.apply(baseV, ageResult.entries, ageResult.checkedAt)
     // verdetto dell'AI collegata (analisi automatica dei controlli manuali): decide il livello finale, vedi AiFinalVerdict
     val autoAi = autoAiFor(vm, result0.originalText, entryId, agedV)
-    val aiV = if (autoAi == null) agedV else app.eye.engine.llm.AiFinalVerdict.apply(agedV, autoAi.opinion.toLlm(), aiFinalNote(ctx, autoAi))
+    // spareggio eta' dominio: solo con l'impostazione attiva, dalle eta' gia' ottenute (nessuna nuova richiesta)
+    val ageOn by vm.settings.collectAsState()
+    val ages = if (ageOn.domainAgeCheck && ageResult != null) app.eye.engine.enrich.DomainAge.ageMap(ageResult.entries, ageResult.checkedAt) else emptyMap()
+    val aiV = if (autoAi == null) agedV else app.eye.engine.llm.AiFinalVerdict.apply(agedV, autoAi.opinion.toLlm(), aiFinalNote(ctx, autoAi), ages, ctx.getString(R.string.ai_age_tiebreak))
+    // spareggio applicato: livello in cronologia allineato, una volta per voce
+    val tieApplied = autoAi != null && app.eye.engine.llm.AgeTiebreak.applies(agedV, autoAi.opinion.toLlm(), ages)
+    androidx.compose.runtime.LaunchedEffect(entryId, tieApplied) {
+        if (tieApplied) entryId?.let { vm.saveFinalLevel(it, app.eye.engine.Level.SOSPETTO) }
+    }
     val nanoOp = nanoOpinionFor(vm, result0.originalText, entryId)
     // Nano (senza chiave: la chiave ha sempre la precedenza) puo' abbassare di un gradino, vedi LegitGate.applyNano
     val nanoV = if (autoAi != null) aiV else app.eye.engine.llm.LegitGate.applyNano(aiV, nanoOp)

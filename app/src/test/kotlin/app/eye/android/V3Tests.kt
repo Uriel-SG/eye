@@ -79,6 +79,15 @@ class V3Tests {
         now = 10_000; assertTrue(g.allowAlert(wa))
     }
 
+    @Test fun canAlertDoesNotConsumeTheTurn() {
+        var now = 0L
+        val g = NotificationGate("x", clock = { now }, alertIntervalMs = 10_000)
+        assertTrue(g.canAlert(wa)); assertTrue(g.canAlert(wa))
+        assertTrue(g.allowAlert(wa)) // il controllo precedente non ha consumato il turno
+        now = 9_999; assertFalse(g.canAlert(wa)); assertFalse(g.allowAlert(wa))
+        now = 10_000; assertTrue(g.canAlert(wa))
+    }
+
     private fun verdict(level: Level, vararg ids: String) =
         Verdict(level, 0, ids.map { Reason(it, "", 0) }, emptyList(), Extracted(), null, 1,
             setOf(app.eye.engine.ActionVector.LINK), app.eye.engine.AlertPolicy.tierFor(level, ids.toList(), setOf(app.eye.engine.ActionVector.LINK)))

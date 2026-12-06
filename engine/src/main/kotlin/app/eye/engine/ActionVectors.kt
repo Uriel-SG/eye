@@ -1,5 +1,6 @@
 package app.eye.engine
 
+import app.eye.engine.llm.LegitGate
 import java.util.regex.Pattern
 
 /**
@@ -25,6 +26,9 @@ internal object ActionVectors {
         // link anomali: sono link sospetti per definizione
         ActionVector.LINK to setOf("QRC-01", "URL-01", "URL-02", "URL-05", "URL-06", "URL-10", "BLK-01"),
     )
+
+    /** Regole che da sole sono richieste ambigue (accedere all'area riservata, chiamare l'assistenza): non contano se il testo dichiara «nessuna azione richiesta». */
+    private val SOFT_WITH_NO_ACTION = setOf("BAN-12", "BAN-07", "PHN-02")
 
     private val THREAT_CONTEXT = setOf("URG-02", "URG-03", "URG-04", "BAN-01", "BAN-11", "ACC-01", "ACC-04", "ACC-05", "SPI-01", "TEL-01", "MBX-01")
 
@@ -144,13 +148,15 @@ internal object ActionVectors {
 
     fun detect(c: Ctx, firedIds: Set<String>): Set<ActionVector> {
         val out = LinkedHashSet<ActionVector>()
-        for ((v, ids) in BY_RULE) if (firedIds.any { it in ids }) out.add(v)
+        // «Al momento non devi fare nulla»: toglie peso alle richieste ambigue (accessi, assistenza, link ufficiali), MAI ai segnali gravi
+        val noAction = noActionStated.matcher(c.text).find() && firedIds.none { it in LegitGate.GRAVE_IDS || it == "PHN-01" }
+        for ((v, ids) in BY_RULE) if (firedIds.any { it in ids && !(noAction && it in SOFT_WITH_NO_ACTION) }) out.add(v)
         // Canale per agire: link, numero, email, «rispondi», «clicca». Senza, «ripristinato i dati dai backup» e' un racconto, non una richiesta.
         val channel = c.urls.isNotEmpty() || c.anomalies > 0 || c.phones.isNotEmpty() || emailAddress.matcher(c.rawText).find() || channelWords.matcher(c.text).find()
         // «unusual/suspicious login attempt» e' anche una riga di report tecnico: richiesta solo con un canale
-        if ("ACC-04" in firedIds && channel) out.add(ActionVector.CREDENTIALS)
+        if ("ACC-04" in firedIds && channel && !noAction) out.add(ActionVector.CREDENTIALS)
         // «verifica/aggiorna i dati» e' una richiesta di credenziali solo dentro una minaccia (blocco, accesso anomalo...), non in una newsletter di fedelta'
-        if ("BAN-02" in firedIds && firedIds.any { it in THREAT_CONTEXT } && channel) out.add(ActionVector.CREDENTIALS)
+        if ("BAN-02" in firedIds && firedIds.any { it in THREAT_CONTEXT } && channel && !noAction) out.add(ActionVector.CREDENTIALS)
         // un negozio dal dominio nudo + prezzi stracciati (SHP-01) e' lo schema dei falsi negozi: li' il dominio conta
         val bareIsWeak = "SHP-01" !in firedIds
         val fullLink = c.anomalies > 0 || c.urls.any { suspiciousLink(c, it) && !(bareIsWeak && it.raw in c.weakBare && !Detectors.technicallySuspicious(c, it, riskyTldCounts = false)) }
@@ -167,7 +173,7 @@ internal object ActionVectors {
         if (requested(installRequest, c.text)) out.add(ActionVector.INSTALL)
         if (emailRequested(c.rawText)) out.add(ActionVector.EMAIL)
         // dichiarazione esplicita «non devi fare nulla»: i soli link (deboli) non bastano a fare di una notifica una richiesta
-        if (out.all { it == ActionVector.LINK_OFFICIAL || it == ActionVector.LINK_BARE } && noActionStated.matcher(c.text).find()) out.clear()
+        if (noAction) { out.remove(ActionVector.LINK_OFFICIAL); out.remove(ActionVector.LINK_BARE) }
         return out
     }
 

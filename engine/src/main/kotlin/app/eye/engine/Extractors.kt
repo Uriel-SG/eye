@@ -241,10 +241,15 @@ internal object Extractors {
             "|(?:3\\d{2}|0\\d{1,3}|8\\d{2}|1[46]\\d)[ .-]?\\d{3,4}[ .-]?\\d{2,4})(?!\\d)",
     )
 
+    private val idPrefix = Regex("(?:#|\\b(?:ordine|order|ticket|tracking|codice|pratica|spedizione|rif\\.?|n\\.|n°|nr\\.?|id)\\s{0,2}[:#]?\\s{0,2})$", RegexOption.IGNORE_CASE)
+
     fun phones(text: String, mask: List<IntRange> = emptyList()): List<String> {
         val out = LinkedHashSet<String>()
         for (m in phone.findAll(text)) {
             if (mask.any { m.range.first in it }) continue
+            // «#100000001», «ordine n. 899...», «tracking 144...»: un identificativo, non un numero da chiamare
+            if (!m.value.startsWith("+") && !m.value.startsWith("00") &&
+                idPrefix.containsMatchIn(text.substring(maxOf(0, m.range.first - 16), m.range.first))) continue
             val s = m.value.trim()
             val intl = s.startsWith("+") || s.startsWith("00")
             val digits = s.filter { it.isDigit() }
