@@ -160,13 +160,13 @@ internal object Detectors {
 
     /** URL-11 (informativa, peso 0): il link accorciato e' stato risolto. */
     private fun shortenerResolved(c: Ctx): Hit? =
-        c.expansions.firstOrNull()?.let { (s, d) -> Hit(mapOf("domain" to s.registrable, "dest" to d.host)) }
+        c.expansions.firstOrNull()?.let { (s, d) -> Hit(mapOf("domain" to shortLabel(s), "dest" to d.host)) }
 
     /** URL-12: la destinazione risolta non e' un sito noto e pulito (peso ridotto, non e' un segnale forte). */
     private fun shortenerResolvedUnknown(c: Ctx): Hit? =
         c.expansions.firstOrNull { (_, d) ->
             !c.isKnown(d.registrable) || d.registrable in RuleEngine.GROUP_INVITE_DOMAINS || d.hasUserInfo || d.isPunycode
-        }?.let { (s, d) -> Hit(mapOf("domain" to s.registrable, "dest" to d.host)) }
+        }?.let { (s, d) -> Hit(mapOf("domain" to shortLabel(s), "dest" to d.host)) }
 
     private fun suspectUrls(c: Ctx) = c.urls.filter { !c.isOfficial(it.registrable) }
 
@@ -246,7 +246,11 @@ internal object Detectors {
         suspectUrls(c).firstOrNull { hasRiskyTld(c, it) }?.let { Hit(mapOf("domain" to it.registrable)) }
 
     private fun shortener(c: Ctx): Hit? =
-        c.urls.firstOrNull { it.registrable in c.shorteners && !it.isGoogleShareShortLink }?.let { Hit(mapOf("domain" to it.registrable)) }
+        c.urls.firstOrNull { it.registrable in c.shorteners && !it.isGoogleShareShortLink }?.let { Hit(mapOf("domain" to shortLabel(it))) }
+
+    /** Il link accorciato preciso («bit.ly/abc»), non solo il servizio: con piu' link le righe dicono a quale si riferiscono. */
+    private fun shortLabel(u: ParsedUrl): String =
+        u.raw.replace(Regex("^https?://(?:www\\.)?", RegexOption.IGNORE_CASE), "").trimEnd('/').takeIf { it.isNotBlank() && it.length <= 60 } ?: u.registrable
 
     private fun homograph(c: Ctx): Hit? =
         c.urls.firstOrNull { it.isPunycode || Text.hasNonAsciiLetters(it.hostUnicode) }

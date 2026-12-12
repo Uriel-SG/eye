@@ -68,8 +68,14 @@ class AppViewModel(private val c: AppContainer) : ViewModel() {
     val state: StateFlow<CheckState> = controller.state
 
     fun onShared(text: String?, origin: String? = null, sender: String? = null, alertLevel: app.eye.engine.Level? = null, alertReason: String? = null,
-        alertOpinion: SavedAiOpinion? = null) =
+        alertOpinion: SavedAiOpinion? = null) {
+        // avviso senza parere: all'apertura l'AI viene richiamata, e il motivo (rete, tempo, limite, errore) resta visibile
+        _openAlertReason.value = if (alertLevel != null && alertOpinion == null) alertReason else null
         controller.onShared(text, origin, sender, alertLevel, alertReason, alertOpinion)
+    }
+    private val _openAlertReason = MutableStateFlow<String?>(null)
+    /** Codice [app.eye.android.core.notif.AlertReason] dell'avviso aperto senza parere AI (null = non applicabile). */
+    val openAlertReason: StateFlow<String?> = _openAlertReason
     fun reset() = controller.reset()
     fun check(text: String, source: Source = Source.PASTE, alreadyTruncated: Boolean = false, provenance: ProvenanceReport? = null,
         nature: app.eye.engine.image.ImageNature = app.eye.engine.image.ImageNature.OTHER, hasQr: Boolean = false) =
@@ -455,20 +461,47 @@ class AppViewModel(private val c: AppContainer) : ViewModel() {
      * Salva un'eccezione dal verdetto mostrato e restituisce il verdetto aggiornato (null se non si è potuto cifrare).
      * Un'eccezione di segno opposto per lo stesso messaggio viene tolta, così l'ultima scelta prevale.
      */
-    fun saveException(kind: app.eye.engine.ExceptionKind, result: CheckResult, current: app.eye.engine.Verdict, historyId: Long?, onDone: (app.eye.engine.Verdict?) -> Unit) {
+    fun saveException(
+        kind: app.eye.engine.ExceptionKind, result: CheckResult, current: app.eye.engine.Verdict, historyId: Long?,
+        previous: app.eye.engine.Verdict = current, onDone: (ExceptionSaved?) -> Unit,
+    ) {
         viewModelScope.launch {
-            val v = withContext(Dispatchers.Default) {
+            val saved = withContext(Dispatchers.Default) {
                 val input = app.eye.engine.Input(result.originalText.take(CheckUseCase.MAX_CHARS), result.source ?: Source.PASTE, result.sender, result.origin)
                 val fp = app.eye.engine.MessageFingerprint.of(input)
                 if (fp.shingles.isEmpty()) return@withContext null
-                c.exceptions.snapshot().filter { it.kind != kind && app.eye.engine.UserExceptions.similar(it, fp) }.forEach { c.exceptions.remove(it.id) }
+                val replaced = c.exceptions.snapshot().filter { it.kind != kind && app.eye.engine.UserExceptions.similar(it, fp) }
+                replaced.forEach { c.exceptions.remove(it.id) }
+                fun restore() = replaced.forEach { c.exceptions.add(it) }
                 val e = app.eye.engine.UserExceptions.create(kind, current, fp, java.util.UUID.randomUUID().toString(), System.currentTimeMillis())
-                if (!c.exceptions.add(e)) null else c.checker.analyze(input.copy(resolvedLinks = c.shortLinks.expandBlocking(input.text)))
+                if (!c.exceptions.add(e)) { restore(); return@withContext null }
+                val nv = c.checker.analyze(input.copy(resolvedLinks = c.shortLinks.expandBlocking(input.text)))
+                // l'eccezione non cambia nulla (es. link accorciato, numero nuovo): non si tiene, cosi' non finge di valere
+                if (!app.eye.engine.UserExceptions.takesEffect(kind, nv)) { c.exceptions.remove(e.id); restore(); return@withContext ExceptionSaved(nv, null, emptyList()) }
+                ExceptionSaved(nv, e.id, replaced)
             }
-            if (v != null && historyId != null) runCatching {
-                c.history.setExceptionKind(historyId, if (kind == app.eye.engine.ExceptionKind.TRUSTED) 1 else 2)
+            // cronologia allineata alla scheda: livello, motivi e verdetto della voce (e marcatura per il filtro «Eccezioni»)
+            if (saved?.id != null && historyId != null) runCatching {
+                c.history.setExceptionSnapshot(historyId, saved.verdict.level.name, saved.verdict.reasonTexts(), app.eye.android.data.VerdictJson.encode(saved.verdict), CheckUseCase.exceptionKindOf(saved.verdict))
             }
-            onDone(v)
+            onDone(saved)
+        }
+    }
+
+    /** Eccezione appena creata + verdetto risultante; [id] null = non applicabile (non salvata). [replaced] = eccezioni opposte tolte. */
+    class ExceptionSaved(val verdict: app.eye.engine.Verdict, val id: String?, val replaced: List<app.eye.engine.UserException>)
+
+    /** Annulla l'eccezione appena creata: la toglie, rimette quelle sostituite e riporta la voce di cronologia al verdetto precedente. */
+    fun undoException(saved: ExceptionSaved, previous: app.eye.engine.Verdict, historyId: Long?) {
+        val id = saved.id ?: return
+        viewModelScope.launch {
+            withContext(Dispatchers.Default) {
+                c.exceptions.remove(id)
+                saved.replaced.forEach { c.exceptions.add(it) }
+            }
+            if (historyId != null) runCatching {
+                c.history.setExceptionSnapshot(historyId, previous.level.name, previous.reasonTexts(), app.eye.android.data.VerdictJson.encode(previous), CheckUseCase.exceptionKindOf(previous))
+            }
         }
     }
     fun removeException(id: String) = c.exceptions.remove(id)

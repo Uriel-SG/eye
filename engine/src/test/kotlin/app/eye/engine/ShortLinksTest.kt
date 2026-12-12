@@ -11,8 +11,8 @@ class ShortLinksTest {
 
     /** Trasporto finto: mappa url -> risposta; registra TUTTE le richieste (host contattati). */
     private class Fake(val routes: Map<String, ShortLinkProbe>) : ShortLinkTransport {
-        val requests = ArrayList<String>()
-        val timeouts = ArrayList<Int>()
+        val requests: MutableList<String> = java.util.Collections.synchronizedList(ArrayList())
+        val timeouts: MutableList<Int> = java.util.Collections.synchronizedList(ArrayList())
         override fun probe(url: String, timeoutMs: Int): ShortLinkProbe {
             requests += url; timeouts += timeoutMs
             return routes[url] ?: ShortLinkProbe.Failed
@@ -97,25 +97,35 @@ class ShortLinksTest {
         assertTrue(t3.requests.isEmpty())
     }
 
-    @Test fun maxThreeLinksPerMessageAndBudget() {
-        val routes = (1..5).associate { "https://bit.ly/$it" to redirect("https://d$it.example.org/") }
+    @Test fun maxLinksPerMessageAndBudget() {
+        val routes = (1..10).associate { "https://bit.ly/$it" to redirect("https://d$it.example.org/") }
         val t = Fake(routes)
-        val r = resolver(t).resolve((1..5).joinToString(" ") { "https://bit.ly/$it" })
-        assertEquals(3, r.size)
-        assertEquals(3, t.requests.size)
+        val r = resolver(t).resolve((1..10).joinToString(" ") { "https://bit.ly/$it" })
+        assertEquals(ShortLinks.MAX_LINKS, r.size)
+        assertEquals(ShortLinks.MAX_LINKS, t.requests.size)
         assertTrue(t.timeouts.all { it <= 2500 })
     }
 
-    @Test fun totalBudgetStopsFurtherRequests() {
-        var nano = 0L
-        val routes = (1..3).associate { "https://bit.ly/$it" to redirect("https://d$it.example.org/") }
+    @Test fun totalBudgetStopsWaitingForSlowLinks() {
         val t = object : ShortLinkTransport {
-            val n = ArrayList<String>()
-            override fun probe(url: String, timeoutMs: Int): ShortLinkProbe { n += url; nano += 2_000_000_000L; return routes[url]!! }
+            override fun probe(url: String, timeoutMs: Int): ShortLinkProbe { Thread.sleep(2_000); return redirect("https://d.example.org/") }
         }
-        val r = resolver(t, nano = { nano }).resolve("https://bit.ly/1 https://bit.ly/2 https://bit.ly/3")
-        assertEquals(2, t.n.size) // 4 s totali: il terzo non parte (e il secondo ha solo il tempo residuo)
-        assertEquals(2, r.size)
+        val start = System.nanoTime()
+        val r = ShortLinkResolver(t, { shorteners }, totalMs = 400).resolve("https://bit.ly/1 https://bit.ly/2 https://bit.ly/3")
+        assertTrue(r.isEmpty())
+        assertTrue((System.nanoTime() - start) / 1_000_000 < 1_500) // non si aspetta oltre il budget
+    }
+
+    // caso reale (Comune, SMS eventi): 5 link accorciati, prima se ne risolvevano solo 3 e in sequenza
+    @Test fun manyLinksAreResolvedInParallel() {
+        val t = object : ShortLinkTransport {
+            override fun probe(url: String, timeoutMs: Int): ShortLinkProbe { Thread.sleep(300); return redirect("https://www.comune.esempio.it/" + url.substringAfterLast('/')) }
+        }
+        val text = (1..6).joinToString(" ") { "bit.ly/ev$it" }
+        val start = System.nanoTime()
+        val r = ShortLinkResolver(t, { shorteners }).resolve(text)
+        assertEquals(6, r.size)
+        assertTrue((System.nanoTime() - start) / 1_000_000 < 1_500) // in sequenza servirebbero 1,8 s
     }
 
     @Test fun cacheServesRepeatedLinksFor24HoursOnly() {
@@ -191,5 +201,17 @@ class ShortLinksTest {
         assertTrue(a.reasons.any { it.ruleId == "URL-04" })
         val b = v("Apri https://bit.ly/x", mapOf("https://bit.ly/x" to "javascript:alert(1)"))
         assertTrue(b.reasons.any { it.ruleId == "URL-04" })
+    }
+
+    @Test fun allShortLinksToInstitutionalSiteAreNotSuspicious() {
+        val text = "COMUNE DI ESEMPIO\nChristmas Festival in piazza bit.ly/xmasfest26 Mostre bit.ly/Mostra0 Concerti bit.ly/Conc1 Musei bit.ly/Musei2"
+        val res = listOf("bit.ly/xmasfest26", "bit.ly/Mostra0", "bit.ly/Conc1", "bit.ly/Musei2").associateWith { "https://www.comune.esempio.it/it/eventi" }
+        val all = engine.analyze(Input(text, Source.SHARE, declaredSender = "COMUNE DI ESEMPIO", origin = "com.google.android.apps.messaging", resolvedLinks = res))
+        assertFalse(all.reasons.any { it.ruleId == "URL-04" }, all.reasons.toString())
+        assertEquals(Level.NESSUN_SEGNALE, all.level, all.reasons.toString())
+        // uno non risolto: le righe dicono a quale link si riferiscono
+        val part = engine.analyze(Input(text, Source.SHARE, resolvedLinks = res - "bit.ly/Musei2"))
+        assertTrue(part.reasons.single { it.ruleId == "URL-04" }.text.contains("bit.ly/Musei2"), part.reasons.toString())
+        assertTrue(part.reasons.single { it.ruleId == "URL-11" }.text.contains("bit.ly/xmasfest26"), part.reasons.toString())
     }
 }

@@ -86,7 +86,7 @@ class AppContainer(context: Context) {
     /** Eccezioni dell'utente (cifrate su disco). */
     val exceptions = app.eye.android.data.ExceptionStore.create(appContext)
     /** Regole + AI, poi le eccezioni dell'utente: è l'analizzatore usato da tutta l'app. */
-    val checker: app.eye.engine.Analyzer = app.eye.engine.ExceptionAwareAnalyzer(analyzer, { exceptions.snapshot() })
+    val checker: app.eye.engine.Analyzer = app.eye.engine.ExceptionAwareAnalyzer(analyzer, { exceptions.snapshot() }, untrustable = { lists.shorteners.toHashSet() })
 
     /** Espansione dei link accorciati (solo verso i servizi di accorciamento, mai il sito finale). */
     val shortLinks = app.eye.android.core.links.ShortLinkService(

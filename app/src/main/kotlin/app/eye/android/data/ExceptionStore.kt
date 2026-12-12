@@ -48,6 +48,7 @@ class ExceptionStore(
     private fun toMap(e: UserException): Map<String, Any?> = mapOf(
         "id" to e.id, "k" to e.kind.name, "o" to e.origin, "s" to e.sender, "sh" to e.shingles.toList(),
         "d" to e.domains.toList(), "p" to e.preview, "t" to e.createdAt, "r" to e.ruleIds.toList(),
+        "c" to e.contacts.toList(),
     )
 
     private fun fromMap(m: Map<*, *>?): UserException? {
@@ -59,6 +60,7 @@ class ExceptionStore(
             origin = m["o"] as? String, sender = m["s"] as? String,
             shingles = strs("sh"), domains = strs("d"), preview = m["p"] as? String ?: "",
             createdAt = (m["t"] as? Number)?.toLong() ?: 0L, ruleIds = strs("r"),
+            contacts = strs("c"),
         )
     }
 

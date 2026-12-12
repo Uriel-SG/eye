@@ -72,6 +72,8 @@ data class UserException(
     val createdAt: Long,
     /** ID delle regole scattate quando l'eccezione è stata creata. */
     val ruleIds: Set<String> = emptySet(),
+    /** Numeri di telefono e IBAN presenti nel messaggio: un numero diverso da questi non e' mai coperto da «affidabile». */
+    val contacts: Set<String> = emptySet(),
 )
 
 object UserExceptions {
@@ -86,8 +88,15 @@ object UserExceptions {
 
     fun create(kind: ExceptionKind, verdict: Verdict, fp: MessageFingerprint, id: String, now: Long) = UserException(
         id, kind, fp.origin, fp.sender, fp.shingles, fp.domains, fp.preview, now,
-        verdict.reasons.map { it.ruleId }.toSet(),
+        verdict.reasons.map { it.ruleId }.toSet(), contactsOf(verdict),
     )
+
+    /** Numeri e IBAN del verdetto, senza spazi e in minuscolo. */
+    fun contactsOf(v: Verdict): Set<String> = (v.extracted.phones + v.extracted.ibans).map { c -> c.filterNot { it.isWhitespace() }.lowercase() }.toSet()
+
+    /** L'eccezione ha cambiato il verdetto nel senso voluto? («affidabile» = nessun segnale; «sospetto» = almeno sospetto). */
+    fun takesEffect(kind: ExceptionKind, v: Verdict): Boolean =
+        if (kind == ExceptionKind.TRUSTED) v.level == Level.NESSUN_SEGNALE else v.level != Level.NESSUN_SEGNALE
 
     fun jaccard(a: Set<String>, b: Set<String>): Double {
         if (a.isEmpty() || b.isEmpty()) return 0.0
@@ -101,28 +110,40 @@ object UserExceptions {
             (e.sender == null || e.sender == fp.sender) &&
             jaccard(e.shingles, fp.shingles) >= MIN_SIMILARITY
 
-    /** Eccezione TRUSTED applicabile: niente link nuovi o anomali, niente nuove regole «gravi». */
-    fun trustedMatches(e: UserException, v: Verdict, fp: MessageFingerprint, hardRuleIds: Set<String>): Boolean =
+    /**
+     * Eccezione TRUSTED applicabile: niente link nuovi o anomali, niente nuove regole «gravi», nessun numero/IBAN nuovo,
+     * nessun link su domini condivisi da tutti ([untrustable], es. abbreviatori: lo stesso dominio puo' portare ovunque).
+     */
+    fun trustedMatches(
+        e: UserException, v: Verdict, fp: MessageFingerprint, hardRuleIds: Set<String>, untrustable: Set<String> = emptySet(),
+    ): Boolean =
         e.kind == ExceptionKind.TRUSTED && similar(e, fp) && fp.linkAnomalies == 0 &&
-            e.domains.containsAll(fp.domains) &&
+            e.domains.containsAll(fp.domains) && fp.domains.none { it in untrustable } &&
+            e.contacts.containsAll(contactsOf(v)) &&
             v.reasons.none { it.ruleId in hardRuleIds && it.ruleId !in e.ruleIds }
 
-    /** SOSPETTO dell'utente prevale sempre (la prudenza vince); mai abbassa. */
+    /**
+     * SOSPETTO dell'utente prevale sempre (la prudenza vince); mai abbassa. Con un'eccezione «sospetto» il messaggio
+     * avvisa in background (alertTier ALERT), come promesso dal testo del pulsante.
+     */
     fun apply(
         v: Verdict, fp: MessageFingerprint, exceptions: List<UserException>,
         hardRuleIds: Set<String> = AiConfig.DEFAULT_HARD_RULES.toSet(),
+        untrustable: Set<String> = emptySet(),
     ): Verdict {
         if (exceptions.any { it.kind == ExceptionKind.SUSPICIOUS && similar(it, fp) }) {
-            if (v.level != Level.NESSUN_SEGNALE) return v
+            if (v.level != Level.NESSUN_SEGNALE) return if (v.alertTier == AlertTier.ALERT) v else v.copy(alertTier = AlertTier.ALERT)
             return v.copy(
                 level = Level.SOSPETTO, score = maxOf(v.score, 1),
                 reasons = listOf(Reason(SUSPICIOUS_ID, SUSPICIOUS_TEXT, 0)) + v.reasons, actions = DEFAULT_SUSPICIOUS_ACTIONS,
+                alertTier = AlertTier.ALERT,
             )
         }
-        if (v.level != Level.NESSUN_SEGNALE && exceptions.any { trustedMatches(it, v, fp, hardRuleIds) }) {
+        if (v.level != Level.NESSUN_SEGNALE && exceptions.any { trustedMatches(it, v, fp, hardRuleIds, untrustable) }) {
             return v.copy(
                 level = Level.NESSUN_SEGNALE, score = 0,
                 reasons = listOf(Reason(TRUSTED_ID, TRUSTED_TEXT, 0)) + v.reasons, actions = DEFAULT_TRUSTED_ACTIONS, category = null,
+                alertTier = AlertTier.NONE,
             )
         }
         return v
@@ -134,11 +155,13 @@ class ExceptionAwareAnalyzer(
     private val delegate: Analyzer,
     private val exceptions: () -> List<UserException>,
     private val hardRuleIds: Set<String> = AiConfig.DEFAULT_HARD_RULES.toSet(),
+    /** Domini su cui «affidabile» non vale mai (abbreviatori di link). */
+    private val untrustable: () -> Set<String> = { emptySet() },
 ) : Analyzer {
     override fun analyze(input: Input): Verdict {
         val v = delegate.analyze(input)
         val list = exceptions()
         if (list.isEmpty()) return v
-        return UserExceptions.apply(v, MessageFingerprint.of(input), list, hardRuleIds)
+        return UserExceptions.apply(v, MessageFingerprint.of(input), list, hardRuleIds, untrustable())
     }
 }

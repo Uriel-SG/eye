@@ -39,8 +39,22 @@ import kotlinx.coroutines.withContext
  * Con segnali gravi l'AI e' interpellata comunque, ma l'avviso non viene mai scartato: il parere ottenuto resta con l'avviso e si riusa all'apertura.
  */
 object AlertVerifier {
-    fun verify(app: EyeApp, text: String, verdict: Verdict, limiter: AiCallLimiter? = null): VerifyDecision = try {
-        if (verdict.level == Level.NESSUN_SEGNALE) VerifyDecision.Alert(AlertReason.GRAVE)
+    fun verify(app: EyeApp, text: String, verdict: Verdict, limiter: AiCallLimiter? = null): VerifyDecision = evaluate(app, text, verdict, limiter, saveDismissed = true).decision
+
+    /** true se la verifica AI prima dell'avviso e' attiva e l'AI e' collegata (altrimenti niente completamento in background). */
+    fun verifyActive(app: EyeApp): Boolean = runCatching {
+        val st = runBlocking { app.container.settings.settings.first() }
+        st.aiVerifyBeforeAlert && st.aiConfigured && st.aiKeyCipher != null
+    }.getOrDefault(false)
+
+    /**
+     * Esito completo della verifica: [decision] e, anche per un [VerifyDecision.Dismiss], il parere ottenuto ([opinion]).
+     * [saveDismissed] false: un esito legittimo non scrive in cronologia (avviso gia' pubblicato, lo aggiorna il chiamante).
+     */
+    class Evaluated(val decision: VerifyDecision, val opinion: SavedAiOpinion?, val level: Level?)
+
+    fun evaluate(app: EyeApp, text: String, verdict: Verdict, limiter: AiCallLimiter? = null, saveDismissed: Boolean = true): Evaluated = try {
+        if (verdict.level == Level.NESSUN_SEGNALE) Evaluated(VerifyDecision.Alert(AlertReason.GRAVE), null, null)
         else {
             val grave = LegitGate.hasGraveSignals(verdict)
             val ctx = app.applicationContext
@@ -65,18 +79,17 @@ object AlertVerifier {
             var d: VerifyDecision = if (limited) VerifyDecision.Alert(AlertReason.AI_LIMIT) else VerifyPolicy.decide(out, grave) { o -> LegitGate.mayDismiss(verdict, true, o.confidence) }
             // SOSPETTO segue la politica normale degli avvisi: se non avviserebbe, niente avviso e analisi in cronologia
             if (lowered != null && AlertPolicy.tierFor(lowered, verdict.reasons.map { it.ruleId }, verdict.vectors) != AlertTier.ALERT) d = VerifyDecision.Dismiss
-            if (d is VerifyDecision.Dismiss && st.saveHistory) runBlocking {
+            if (d is VerifyDecision.Dismiss && saveDismissed && st.saveHistory) runBlocking {
                 val note = ctx.getString(R.string.alert_not_sent_note)
                 app.container.history.save(
                     shown.level.name, Redactor.preview(text), listOf(note) + verdict.reasons.map { it.text }, text, VerdictJson.encode(shown),
                 )
             }
-            if (d is VerifyDecision.Alert) {
-                if (op != null) d.copy(opinion = SavedAiOpinion(op, st.aiProvider.id, model, System.currentTimeMillis(), auto = true), level = lowered) else d.copy(level = lowered)
-            } else d
+            val saved = op?.let { SavedAiOpinion(it, st.aiProvider.id, model, System.currentTimeMillis(), auto = true) }
+            if (d is VerifyDecision.Alert) Evaluated(d.copy(opinion = saved, level = lowered), saved, lowered) else Evaluated(d, saved, lowered)
         }
     } catch (_: Exception) {
-        VerifyDecision.Alert(AlertReason.AI_ERROR)
+        Evaluated(VerifyDecision.Alert(AlertReason.AI_ERROR), null, null)
     }
 
     /** Spareggio eta' dominio: SOSPETTO se vale [AgeTiebreak] (eta' RDAP con timeout 5 s); null = nessun abbassamento (fail-safe). */
@@ -101,6 +114,9 @@ object AlertVerifier {
         val label = MonitoredApps.presets(BuildConfig.DEBUG).firstOrNull { it.pkg == pkg }?.label ?: pkg
         return AlertNotifier.post(app.applicationContext, label, level, id, loud)
     }
+
+    /** Aggiorna in silenzio la notifica dell'avviso: «verificato, sembra legittimo» (stesso id, nessun suono). */
+    fun publishVerifiedLegit(app: EyeApp, id: Int): Boolean = AlertNotifier.postVerifiedLegit(app.applicationContext, id)
 
     private const val TAG_VERIFY = "alert-verify-"
     private const val TAG_DEADLINE = "alert-deadline-"

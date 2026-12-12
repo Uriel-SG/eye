@@ -76,6 +76,71 @@ class UserExceptionsTest {
         assertEquals(Level.NESSUN_SEGNALE, a.analyze(verisure("07:00", "1/1/2027")).level)
     }
 
+    @Test fun `sospetto dell'utente avvisa in background`() {
+        val e = UserExceptions.create(ExceptionKind.SUSPICIOUS, verdict(Level.NESSUN_SEGNALE), MessageFingerprint.of(verisure("08:15", "12/10/2026")), "2", 0L)
+        val fp = MessageFingerprint.of(verisure("10:00", "14/10/2026"))
+        val up = UserExceptions.apply(verdict(Level.NESSUN_SEGNALE), fp, listOf(e))
+        assertEquals(AlertTier.ALERT, up.alertTier)
+        assertTrue(AlertPolicy.shouldAlert(up))
+        // gia' sospetto ma «silenzioso»: l'eccezione lo fa avvisare
+        val quiet = verdict(Level.SOSPETTO, "GEN-01").copy(alertTier = AlertTier.QUIET)
+        assertTrue(AlertPolicy.shouldAlert(UserExceptions.apply(quiet, fp, listOf(e))))
+    }
+
+    @Test fun `affidabile dell'utente non avvisa`() {
+        val e = trusted()
+        val v = verdict(Level.SOSPETTO, "GEN-01").copy(alertTier = AlertTier.ALERT)
+        val out = UserExceptions.apply(v, MessageFingerprint.of(verisure("21:47", "3 novembre 2026")), listOf(e))
+        assertEquals(AlertTier.NONE, out.alertTier)
+        assertFalse(AlertPolicy.shouldAlert(out))
+    }
+
+    @Test fun `nessuna AI abbassa un sospetto dell'utente`() {
+        val v = verdict(Level.SOSPETTO, "USR-02", "GEN-01")
+        assertFalse(app.eye.engine.llm.LegitGate.mayDismiss(v, true, 1.0))
+        assertTrue(app.eye.engine.llm.LegitGate.hasGraveSignals(v))
+        assertTrue(app.eye.engine.llm.LegitGate.mayDismiss(verdict(Level.SOSPETTO, "GEN-01"), true, 1.0))
+    }
+
+    private fun shortInput(url: String) = Input("Il tuo ordine è in consegna, dettagli qui $url", Source.SHARE, declaredSender = "Corriere", origin = "com.corriere.app")
+
+    @Test fun `abbreviatore non diventa mai affidabile`() {
+        val base = shortInput("https://bit.ly/abc123")
+        val fpBase = MessageFingerprint.of(base)
+        val e = UserExceptions.create(ExceptionKind.TRUSTED, verdict(Level.SOSPETTO, "GEN-01"), fpBase, "3", 0L)
+        val other = MessageFingerprint.of(shortInput("https://bit.ly/zzz999"))
+        // senza l'elenco degli abbreviatori un altro link bit.ly sarebbe coperto
+        assertEquals(Level.NESSUN_SEGNALE, UserExceptions.apply(verdict(Level.SOSPETTO, "GEN-01"), other, listOf(e)).level)
+        // con l'elenco: nessun effetto, nemmeno sullo stesso link
+        val set = setOf("bit.ly")
+        assertEquals(Level.SOSPETTO, UserExceptions.apply(verdict(Level.SOSPETTO, "GEN-01"), other, listOf(e), untrustable = set).level)
+        assertEquals(Level.SOSPETTO, UserExceptions.apply(verdict(Level.SOSPETTO, "GEN-01"), fpBase, listOf(e), untrustable = set).level)
+    }
+
+    @Test fun `numero o iban nuovo non corrisponde`() {
+        fun withPhone(vararg p: String) = verdict(Level.SOSPETTO, "GEN-01").copy(extracted = Extracted(phones = p.toList()))
+        val e = trusted(v = withPhone("800 123 456"))
+        val fp = MessageFingerprint.of(verisure("10:00", "14/10/2026"))
+        assertEquals(Level.NESSUN_SEGNALE, UserExceptions.apply(withPhone("800123456"), fp, listOf(e)).level)
+        assertEquals(Level.SOSPETTO, UserExceptions.apply(withPhone("899999999"), fp, listOf(e)).level)
+        assertEquals(Level.SOSPETTO, UserExceptions.apply(withPhone("800123456", "899999999"), fp, listOf(e)).level)
+    }
+
+    @Test fun `l'eccezione si dice efficace solo se cambia il verdetto`() {
+        assertTrue(UserExceptions.takesEffect(ExceptionKind.TRUSTED, verdict(Level.NESSUN_SEGNALE)))
+        assertFalse(UserExceptions.takesEffect(ExceptionKind.TRUSTED, verdict(Level.SOSPETTO, "GEN-01")))
+        assertTrue(UserExceptions.takesEffect(ExceptionKind.SUSPICIOUS, verdict(Level.SOSPETTO, "USR-02")))
+        assertFalse(UserExceptions.takesEffect(ExceptionKind.SUSPICIOUS, verdict(Level.NESSUN_SEGNALE)))
+    }
+
+    @Test fun `decorator rispetta l'elenco degli abbreviatori`() {
+        val base = shortInput("https://bit.ly/abc123")
+        val e = UserExceptions.create(ExceptionKind.TRUSTED, verdict(Level.SOSPETTO, "GEN-01"), MessageFingerprint.of(base), "3", 0L)
+        val stub = object : Analyzer { override fun analyze(input: Input) = verdict(Level.SOSPETTO, "GEN-01") }
+        assertEquals(Level.SOSPETTO, ExceptionAwareAnalyzer(stub, { listOf(e) }, untrustable = { setOf("bit.ly") }).analyze(base).level)
+        assertEquals(Level.NESSUN_SEGNALE, ExceptionAwareAnalyzer(stub, { listOf(e) }).analyze(base).level)
+    }
+
     @Test fun `anteprima oscurata e breve`() {
         assertTrue(MessageFingerprint.of(verisure("08:15", "12/10/2026")).preview.let { it.length <= 80 && it.none(Char::isDigit) })
     }

@@ -4,9 +4,9 @@
     <string name="exc_fp_button">Segna come falso positivo (non è sospetto)</string>
     <string name="exc_fn_button">Segna come falso negativo (è sospetto)</string>
     <string name="exc_fp_title">Considerare affidabili messaggi come questo?</string>
-    <string name="exc_fp_body">Da ora Eye considererà affidabili i messaggi simili a questo, dalla stessa app e dallo stesso mittente: non verranno più segnalati come sospetti e non riceverai avvisi. Le eccezioni non valgono se compaiono link nuovi o richieste di dati sensibili. Puoi rimuoverla in Impostazioni › Eccezioni. Sei sicuro della scelta?</string>
+    <string name="exc_fp_body">Da ora Eye considererà affidabili i messaggi molto simili a questo, dalla stessa app e dallo stesso mittente: non verranno segnalati come sospetti e non riceverai avvisi per essi. Non vale se nel messaggio compaiono link, numeri di telefono o IBAN diversi da questi, link accorciati o richieste di dati sensibili: in quei casi l’analisi resta quella normale. Potrai annullare subito o in Impostazioni › Eccezioni. Confermi?</string>
     <string name="exc_fn_title">Considerare sospetti messaggi come questo?</string>
-    <string name="exc_fn_body">Da ora Eye considererà almeno sospetti i messaggi simili a questo, dalla stessa app e dallo stesso mittente, e ti avviserà. Puoi rimuovere l’eccezione in Impostazioni › Eccezioni. Sei sicuro della scelta?</string>
+    <string name="exc_fn_body">Da ora Eye considererà almeno sospetti i messaggi simili a questo, dalla stessa app e dallo stesso mittente. Se gli avvisi automatici sono attivi, riceverai un avviso per questi messaggi, e nessun parere AI potrà abbassare il livello. Potrai annullare subito o in Impostazioni › Eccezioni. Confermi?</string>
     <string name="exc_any_app">Questa eccezione varrà per messaggi simili da qualsiasi app.</string>
     <string name="exc_yes">Sì</string>
     <string name="exc_no">No</string>
@@ -22,11 +22,14 @@
     <string name="exc_sender">Mittente: %1$s</string>
     <string name="exc_delete_one">Elimina questa eccezione</string>
     <string name="exc_delete_all">Elimina tutte</string>
-    <string name="exc_delete_all_confirm">Eliminare tutte le eccezioni? Eye tornerà a valutare questi messaggi come tutti gli altri.</string>
+    <string name="exc_delete_all_confirm">Eliminare tutte le eccezioni? Eye tornerà a valutare i nuovi messaggi come tutti gli altri. Le analisi già presenti in cronologia non cambiano.</string>
     <string name="exc_entry_title">Eccezione</string>
     <string name="exc_entry_title_suspicious">Eccezione · sospetto</string>
     <string name="exc_banner">Hai aggiunto questa analisi alle eccezioni</string>
     <string name="exc_banner_link">Vai a Impostazioni › Eccezioni</string>
     <string name="history_filter_exceptions">Eccezioni</string>
     <string name="history_empty_exceptions">Nessuna analisi trasformata in eccezione.</string>
+    <string name="exc_not_applicable">Eccezione non salvata: questo messaggio contiene elementi (link accorciati, link o numeri diversi, richieste di dati) per cui Eye non può considerarlo affidabile.</string>
+    <string name="exc_undo">Annulla</string>
+    <string name="exc_undone">Eccezione annullata</string>
 </resources>

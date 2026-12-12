@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="alert_verified_title">Verificato: il messaggio sembra legittimo</string>
+    <string name="alert_verified_body">L\'AI collegata non ha trovato segnali di truffa. Tocca per i dettagli.</string>
+    <string name="alert_open_diag_network">Il parere AI non era disponibile al momento dell\'avviso: rete assente.</string>
+    <string name="alert_open_diag_timeout">Il parere AI non era disponibile al momento dell\'avviso: tempo scaduto.</string>
+    <string name="alert_open_diag_limit">Il parere AI non era disponibile al momento dell\'avviso: limite di chiamate raggiunto.</string>
+    <string name="alert_open_diag_error">Il parere AI non era disponibile al momento dell\'avviso: errore del servizio.</string>
+    <string name="alert_open_diag_other">Il parere AI non era disponibile al momento dell\'avviso.</string>
+</resources>

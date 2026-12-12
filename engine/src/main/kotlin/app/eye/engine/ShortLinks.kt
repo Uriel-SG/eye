@@ -7,7 +7,7 @@ import java.net.URI
  * Regola di sicurezza: si contattano SOLO host della lista shortener; la destinazione finale non si contatta MAI.
  */
 object ShortLinks {
-    const val MAX_LINKS = 3
+    const val MAX_LINKS = 8
     const val MAX_HOPS = 3
 
     /** Link accorciati del testo (forma come la vede il motore, [ParsedUrl.raw]), al massimo [max]. Stessi link usati poi da [RuleEngine]. */
@@ -108,6 +108,8 @@ class ShortLinkResolver(
     private val negativeTtlMs: Long = 5 * 60 * 1000L,
 ) {
     private class Entry(val dest: String?, val at: Long)
+
+    private companion object { const val PARALLEL = 4 }
     private val cache = object : LinkedHashMap<String, Entry>(64, 0.75f, true) {
         override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, Entry>?) = size > cacheSize
     }
@@ -118,12 +120,21 @@ class ShortLinkResolver(
         val links = ShortLinks.candidates(text, sh)
         if (links.isEmpty()) return emptyMap()
         val deadline = nanoClock() + totalMs * 1_000_000L
-        val out = LinkedHashMap<String, String>()
-        for (l in links) {
-            val d = resolveOne(l, sh, deadline) ?: continue
-            out[l] = d
+        if (links.size == 1) return resolveOne(links[0], sh, deadline)?.let { mapOf(links[0] to it) } ?: emptyMap()
+        // in parallele (max [PARALLEL]) sotto lo stesso budget: con piu' link nessuno resta escluso per tempo
+        val pool = java.util.concurrent.Executors.newFixedThreadPool(minOf(links.size, PARALLEL))
+        try {
+            val jobs = links.map { l -> l to pool.submit<String?> { resolveOne(l, sh, deadline) } }
+            val out = LinkedHashMap<String, String>()
+            for ((l, f) in jobs) {
+                val wait = remainingMs(deadline).toLong() + 250L
+                val d = runCatching { f.get(maxOf(wait, 1L), java.util.concurrent.TimeUnit.MILLISECONDS) }.getOrNull() ?: continue
+                out[l] = d
+            }
+            return out
+        } finally {
+            pool.shutdownNow()
         }
-        return out
     }
 
     private fun cached(key: String): Entry? = synchronized(cache) {

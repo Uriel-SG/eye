@@ -164,6 +164,10 @@ interface HistoryDao {
     @Query("UPDATE history SET exceptionKind = :kind WHERE id = :id")
     suspend fun setExceptionKind(id: Long, kind: Int)
 
+    /** Eccezione (o suo annullamento): livello, motivi, verdetto cifrato e marcatura cambiano insieme. */
+    @Query("UPDATE history SET level = :level, reasons = :reasons, verdictJson = :verdictJson, exceptionKind = :kind WHERE id = :id")
+    suspend fun setExceptionSnapshot(id: Long, level: String, reasons: String, verdictJson: String, kind: Int)
+
     @Query("DELETE FROM history WHERE saved = 0")
     suspend fun deleteUnsaved()
 
@@ -342,6 +346,10 @@ class HistoryRepository(
     suspend fun setFinalLevel(id: Long, level: String) = dao.forceLevel(id, level)
 
     suspend fun setExceptionKind(id: Long, kind: Int) = dao.setExceptionKind(id, kind)
+
+    /** Allinea la voce al verdetto mostrato dopo (o prima, se annullata) un'eccezione; [kind] 0 = nessuna. */
+    suspend fun setExceptionSnapshot(id: Long, level: String, reasons: List<String>, verdictJson: String, kind: Int) =
+        dao.setExceptionSnapshot(id, level, reasons.joinToString("\n"), if (verdictJson.isEmpty()) "" else crypto.encrypt(verdictJson), kind)
 
     suspend fun delete(id: Long) = dao.delete(id)
     suspend fun setSaved(id: Long, saved: Boolean) = dao.setSaved(id, saved)

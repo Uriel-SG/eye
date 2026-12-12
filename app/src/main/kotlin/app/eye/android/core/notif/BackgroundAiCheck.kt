@@ -83,6 +83,7 @@ object BackgroundAiCheck {
      * Mai per NESSUN_SEGNALE senza azione.
      */
     fun eligible(v: Verdict): Boolean =
+        v.reasons.none { it.ruleId == app.eye.engine.UserExceptions.TRUSTED_ID } && // «affidabile» scelto dall'utente: mai un avviso dall'AI
         v.vectors.any { it !in WEAK_VECTORS } &&
             (v.reasons.isNotEmpty() || v.extracted.amounts.isNotEmpty() || v.extracted.ibans.isNotEmpty())
 

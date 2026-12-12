@@ -74,6 +74,19 @@ fun AnalyzingScreen(vm: AppViewModel, onBack: () -> Unit) {
             }
             Text(title, style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center)
             if (aiBusy) Text(aiLine, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
+            // avviso aperto senza parere AI: perche' non era stato ottenuto prima (diagnosi)
+            val diag = openAlertDiagRes(vm.openAlertReason.collectAsState().value)
+            if (aiBusy && diag != null) Text(stringResource(diag), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
         }
     }
+}
+
+/** Testo della riga diagnostica per il motivo salvato nell'avviso (null = nessuna riga). */
+internal fun openAlertDiagRes(code: String?): Int? = when (app.eye.android.core.notif.AlertReason.parse(code)) {
+    app.eye.android.core.notif.AlertReason.NETWORK -> R.string.alert_open_diag_network
+    app.eye.android.core.notif.AlertReason.TIMEOUT -> R.string.alert_open_diag_timeout
+    app.eye.android.core.notif.AlertReason.AI_LIMIT -> R.string.alert_open_diag_limit
+    app.eye.android.core.notif.AlertReason.AI_ERROR -> R.string.alert_open_diag_error
+    app.eye.android.core.notif.AlertReason.GRAVE -> R.string.alert_open_diag_other
+    else -> null
 }

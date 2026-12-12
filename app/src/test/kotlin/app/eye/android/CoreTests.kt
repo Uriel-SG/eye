@@ -46,6 +46,9 @@ class FakeDao : HistoryDao {
     override suspend fun setSaved(id: Long, saved: Boolean) { rows.value = rows.value.map { if (it.id == id) it.copy(saved = saved) else it } }
     override suspend fun setAiOpinion(id: Long, value: String) { rows.value = rows.value.map { if (it.id == id) it.copy(aiOpinion = value) else it } }
     override suspend fun setExceptionKind(id: Long, kind: Int) { rows.value = rows.value.map { if (it.id == id) it.copy(exceptionKind = kind) else it } }
+    override suspend fun setExceptionSnapshot(id: Long, level: String, reasons: String, verdictJson: String, kind: Int) {
+        rows.value = rows.value.map { if (it.id == id) it.copy(level = level, reasons = reasons, verdictJson = verdictJson, exceptionKind = kind) else it }
+    }
     override suspend fun setNanoOpinion(id: Long, value: String) { rows.value = rows.value.map { if (it.id == id) it.copy(nanoOpinion = value) else it } }
     override suspend fun setDomainAge(id: Long, value: String) { rows.value = rows.value.map { if (it.id == id) it.copy(domainAge = value) else it } }
     private fun rank(l: String) = when (l) { "PROBABILE_TRUFFA" -> 0; "SOSPETTO" -> 1; else -> 2 }

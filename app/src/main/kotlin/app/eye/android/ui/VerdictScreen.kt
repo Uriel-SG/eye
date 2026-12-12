@@ -135,6 +135,9 @@ fun VerdictScreen(result0: CheckResult, vm: AppViewModel, onClose: () -> Unit, f
     val snackbar = remember { androidx.compose.material3.SnackbarHostState() }
     val excSaved = stringResource(R.string.exc_saved)
     val excFailed = stringResource(R.string.exc_save_failed)
+    val excInert = stringResource(R.string.exc_not_applicable)
+    val excUndo = stringResource(R.string.exc_undo)
+    val excUndone = stringResource(R.string.exc_undone)
     val family = MaterialTheme.extras.familyMode
     val colors = MaterialTheme.extras.of(v.level)
     val scope = rememberCoroutineScope()
@@ -442,9 +445,24 @@ fun VerdictScreen(result0: CheckResult, vm: AppViewModel, onClose: () -> Unit, f
             confirmButton = {
                 TextButton(onClick = {
                     excDialog = null
-                    vm.saveException(kind, result, v, entryId) { nv ->
-                        if (nv != null) updated = nv
-                        scope.launch { snackbar.showSnackbar(if (nv != null) excSaved else excFailed) }
+                    val before = baseV
+                    vm.saveException(kind, result, v, entryId, previous = before) { s ->
+                        when {
+                            s == null -> scope.launch { snackbar.showSnackbar(excFailed) }
+                            s.id == null -> scope.launch { snackbar.showSnackbar(excInert) } // non applicabile: nessuna eccezione salvata
+                            else -> {
+                                updated = s.verdict
+                                scope.launch {
+                                    // resta finche' l'utente non sceglie: 10 s sono pochi per chi legge con calma
+                                    val r = snackbar.showSnackbar(excSaved, actionLabel = excUndo, withDismissAction = true, duration = androidx.compose.material3.SnackbarDuration.Indefinite)
+                                    if (r == androidx.compose.material3.SnackbarResult.ActionPerformed) {
+                                        vm.undoException(s, before, entryId)
+                                        updated = before
+                                        snackbar.showSnackbar(excUndone)
+                                    }
+                                }
+                            }
+                        }
                     }
                 }, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.exc_yes)) }
             },

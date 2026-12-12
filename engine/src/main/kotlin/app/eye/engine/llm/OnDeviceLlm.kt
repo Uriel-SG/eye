@@ -92,7 +92,8 @@ object LegitGate {
         "URL-01", "URL-02", "URL-05", "URL-06", "URL-09", "URL-10", "MIS-01", "MIS-02", "RDP-01",
     )
 
-    fun hasGraveSignals(v: Verdict): Boolean = v.reasons.any { it.ruleId in GRAVE_IDS }
+    /** Anche «sospetto» deciso dall'utente (USR-02): nessuna AI puo' abbassarlo. */
+    fun hasGraveSignals(v: Verdict): Boolean = v.reasons.any { it.ruleId in GRAVE_IDS || it.ruleId == UserExceptions.SUSPICIOUS_ID }
 
     /** true se il parere "legittimo" con confidenza alta permette di attenuare il verdetto [v] (non NESSUN_SEGNALE, senza segnali gravi). */
     fun mayDismiss(v: Verdict, legitimate: Boolean, confidence: Double): Boolean =

@@ -7,6 +7,7 @@ import android.service.notification.StatusBarNotification
 import app.eye.android.BuildConfig
 import app.eye.android.EyeApp
 import app.eye.android.data.AiOpinionJson
+import app.eye.android.data.VerdictJson
 import app.eye.engine.Input
 import app.eye.engine.Source
 import kotlinx.coroutines.CoroutineDispatcher
@@ -98,8 +99,12 @@ class EyeNotificationListener : NotificationListenerService() {
         val alert = decision as? VerifyDecision.Alert
         val reason = alert?.reason?.name
         // cifrato su disco finché l'avviso non è aperto o scartato; senza cifratura non si avvisa (mai testo in chiaro)
-        if (!app.container.alerts.put(id, text, (alert?.level ?: verdict.level).name, n.pkg, n.title?.toString()?.take(120), reason, aiOpinionJson = alert?.opinion?.let(AiOpinionJson::encode))) return
+        // senza parere AI e con l'AI attiva: il verdetto resta con l'avviso, cosi' il parere si completa in background
+        val complete = alert != null && AlertCompletion.needed(alert, AlertVerifier.verifyActive(app))
+        if (!app.container.alerts.put(id, text, (alert?.level ?: verdict.level).name, n.pkg, n.title?.toString()?.take(120), reason,
+                verdictJson = if (complete) VerdictJson.encode(verdict) else null, aiOpinionJson = alert?.opinion?.let(AiOpinionJson::encode))) return
         if (!AlertVerifier.publish(app, id, alert?.level ?: verdict.level, n.pkg, loud = g.allowLoud())) app.container.alerts.discard(id)
+        else if (complete) AlertCompletionWorker.enqueue(app.applicationContext, id)
     }
 
     private fun read(sbn: StatusBarNotification): NotifData {

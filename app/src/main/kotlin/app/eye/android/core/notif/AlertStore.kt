@@ -65,6 +65,30 @@ class AlertStore(
         backend.put(DATA + id, enc)
     }
 
+    /** Legge un avviso SENZA cancellarlo (per il completamento in background); null se aperto, scartato o illeggibile. */
+    class Stored(val text: String, val origin: String?, val level: String?, val reason: String?, val verdictJson: String?, val aiOpinionJson: String?)
+
+    @Synchronized
+    fun peek(id: Int): Stored? {
+        val m = readMap(id) ?: return null
+        return Stored(m["t"] as? String ?: return null, m["o"] as? String, m["l"] as? String, m["r"] as? String, m["v"] as? String, m["a"] as? String)
+    }
+
+    /**
+     * Allega il parere AI (e, se dato, motivo e livello) a un avviso ancora presente. false se nel frattempo e' stato aperto o
+     * scartato: in quel caso non si scrive nulla (l'avviso non rinasce).
+     */
+    @Synchronized
+    fun attachOpinion(id: Int, aiOpinionJson: String, reason: String? = null, level: String? = null): Boolean {
+        val m = readMap(id) ?: return false
+        var n = m + ("a" to aiOpinionJson)
+        if (reason != null) n = n + ("r" to reason)
+        if (level != null) n = n + ("l" to level)
+        val enc = runCatching { crypto.encrypt(MiniJson.stringify(n)) }.getOrNull() ?: return false
+        backend.put(DATA + id, enc)
+        return true
+    }
+
     private fun readMap(id: Int): Map<String, Any?>? {
         val plain = backend.get(DATA + id)?.let { crypto.decrypt(it) } ?: return null
         @Suppress("UNCHECKED_CAST")

@@ -40,7 +40,12 @@ object AlertNotifier {
     }
 
     /** [id]: indice del testo cifrato in [AlertStore]; gli Intent portano solo l'id, mai il testo. false se non pubblicato. */
-    fun post(ctx: Context, appLabel: String, level: Level, id: Int, loud: Boolean): Boolean {
+    fun post(ctx: Context, appLabel: String, level: Level, id: Int, loud: Boolean): Boolean = build(ctx, appLabel, level, id, loud, verified = false)
+
+    /** Aggiorna in silenzio (stesso id, stesso tocco) l'avviso gia' pubblicato: l'AI ha poi escluso la truffa. Nessun suono ne' vibrazione. */
+    fun postVerifiedLegit(ctx: Context, id: Int): Boolean = build(ctx, "", Level.NESSUN_SEGNALE, id, loud = false, verified = true)
+
+    private fun build(ctx: Context, appLabel: String, level: Level, id: Int, loud: Boolean, verified: Boolean): Boolean {
         if (!canPost(ctx)) return false
         val nm = ctx.getSystemService(NotificationManager::class.java) ?: return false
         ensureChannels(ctx)
@@ -52,10 +57,11 @@ object AlertNotifier {
             .setAction(ACTION_DISMISS_ALERT).putExtra(EXTRA_ID, id)
         val deletePi = PendingIntent.getBroadcast(ctx, id, dismiss, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         val high = level == Level.PROBABILE_TRUFFA && loud
-        val body = ctx.getString(if (level == Level.PROBABILE_TRUFFA) R.string.alert_body_scam else R.string.alert_body_suspicious)
+        val body = ctx.getString(if (verified) R.string.alert_verified_body else if (level == Level.PROBABILE_TRUFFA) R.string.alert_body_scam else R.string.alert_body_suspicious)
+        val title = if (verified) ctx.getString(R.string.alert_verified_title) else ctx.getString(R.string.alert_title, appLabel)
         val n = Notification.Builder(ctx, if (high) CHANNEL_HIGH else CHANNEL_DEFAULT)
             .setSmallIcon(R.drawable.ic_stat_eye)
-            .setContentTitle(ctx.getString(R.string.alert_title, appLabel))
+            .setContentTitle(title)
             .setContentText(body)
             .setStyle(Notification.BigTextStyle().bigText(body))
             .setContentIntent(pi)
